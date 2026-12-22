@@ -7,6 +7,7 @@ Escreve web/sprites.png, web/sprites.js, web/icon-*.png e os ícones da app Andr
 import glob
 import json
 import os
+import random
 import re
 
 from PIL import Image
@@ -112,12 +113,62 @@ def sound_buttons():
     return [on, off]
 
 
+def mix(a, b, t):
+    return tuple(round(p + (q - p) * t) for p, q in zip(a, b))
+
+
+# Cores do céu em cima e no horizonte, das nuvens, e quanto cada cor do chão conserva
+HOURS = {
+    'sky_dusk': ((74, 48, 110), (240, 134, 88), (255, 190, 130), (.95, .62, .72), (26, 6, 22)),
+    'sky_night': ((8, 14, 38), (28, 58, 104), (62, 92, 140), (.42, .52, .78), (2, 6, 18)),
+    'sky_dawn': ((92, 116, 178), (250, 188, 172), (255, 226, 214), (.95, .84, .92), (22, 12, 24)),
+}
+
+
+def hour(day, name):
+    """O fundo do jogo a outra hora do dia, com os mesmos contornos e o céu em faixas direitas, que se repetem sem emenda."""
+    high, low, cloud, keep, add = HOURS[name]
+    img = day.copy()
+    px = img.load()
+    sky = set()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            if b < 160:
+                px[x, y] = tuple(min(255, round(c * k + p)) for c, k, p in zip((r, g, b), keep, add)) + (a,)
+            elif r < 20:
+                sky.add((x, y))
+                px[x, y] = mix(high, low, min(1, y // 12 / 18)) + (a,)
+            else:
+                px[x, y] = mix(mix(high, low, .8), cloud, min(1, r / 62)) + (a,)
+    if name == 'sky_night':
+        rnd = random.Random(7)
+        for _ in range(90):
+            x, y = rnd.randrange(img.width), rnd.randrange(170)
+            if (x, y) in sky:
+                px[x, y] = rnd.choice([(199, 207, 221, 255), (101, 115, 146, 255), (101, 115, 146, 255), (255, 255, 255, 255)])
+        cx, cy = 150, 62
+        for y in range(-13, 14):
+            for x in range(-13, 14):
+                if x * x + y * y <= 160:
+                    lit = (x + 4) ** 2 + (y + 4) ** 2 <= 150
+                    px[cx + x, cy + y] = (240, 236, 214, 255) if lit else (199, 207, 221, 255)
+        for x, y, r in ((-4, -3, 3), (4, 3, 2), (-3, 6, 1), (5, -5, 1)):
+            for j in range(-r, r + 1):
+                for i in range(-r, r + 1):
+                    if i * i + j * j <= r * r + 1:
+                        px[cx + x + i, cy + y + j] = (199, 207, 221, 255)
+    return img
+
+
 def main():
     sprites = {n: frames(n) for n in NAMES}
     # Três pixels claros perdidos no céu
     sky = sprites['wallpaper01'][0]
     for y in (64, 65, 66):
         sky.putpixel((2, y), sky.getpixel((3, y)))
+    for name in HOURS:
+        sprites[name] = [hour(sky, name)]
     sprites['button_sound'] = sound_buttons()
     sprites['text_start'] = [text('Toca para', 'começar')]
     sprites['text_again'] = [text('Toca para', 'recomeçar')]
@@ -136,6 +187,10 @@ def main():
             x += img.width + 2
             row = max(row, img.height)
         atlas[name] = {'w': imgs[0].width, 'h': imgs[0].height, 'f': spots}
+    for name in ('wallpaper01', 'wallpaper02', *HOURS):
+        img = sprites[name][0]
+        atlas[name]['top'] = '#%02x%02x%02x' % img.getpixel((0, 0))[:3]
+        atlas[name]['bottom'] = '#%02x%02x%02x' % img.getpixel((0, img.height - 1))[:3]
     sheet.crop((0, 0, size, y + row)).save(f'{WEB}/sprites.png', optimize=True)
     with open(f'{WEB}/sprites.js', 'w') as out:
         out.write('// Gerado por tools/sprites.py\nconst ATLAS = ' + json.dumps(atlas, separators=(',', ':')) + '\n')
