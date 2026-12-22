@@ -1,5 +1,10 @@
 plugins { id 'com.android.application' }
 
+// Chave da Play Store: só existe em android/assinatura.properties, que nunca vai para o Git
+def assinatura = new Properties()
+def ficheiro = rootProject.file('assinatura.properties')
+if (ficheiro.exists()) ficheiro.withInputStream { assinatura.load(it) }
+
 android {
     namespace 'com.helderzx.flappyduck'
     compileSdk 36
@@ -19,9 +24,18 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (ficheiro.exists()) {
+                storeFile rootProject.file(assinatura.ficheiro)
+                storePassword assinatura.senha
+                keyAlias assinatura.nome
+                keyPassword assinatura.senha
+            }
+        }
     }
     buildTypes {
         debug { applicationIdSuffix '.teste' }
+        release { if (ficheiro.exists()) signingConfig signingConfigs.release }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

@@ -2,6 +2,8 @@
 
 A Flappy Bird-style game built with GameMaker Studio. Guide your duck through obstacles, collect coins, and unlock new skins in the store!
 
+▶️ **Play it:** https://helderzx.com/flappy-duck/
+
 ## ✨ Features
 
 - Tap/click or press space to flap and keep the duck airborne
@@ -29,6 +31,8 @@ Tap, click or press **Space** to flap. Get past the trunks, collect coins and sp
 
 The web version is a rewrite of the GameMaker game with the same sprites, sizes and prices. It adds power-ups, crows, nests, medals and a difficulty curve in which every jump can be made. The Android app shows the files in `web/`.
 After changing a sprite, run `python3 tools/sprites.py` (needs Pillow).
+
+For the Play Store, `./gradlew bundleRelease` signs with the key described in `android/assinatura.properties` (`ficheiro`, `nome`, `senha`). Neither that file nor its key is in the repository.
 
 `android/teste.keystore` only signs test builds. It must not be used for the Play Store.
 
