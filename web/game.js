@@ -83,6 +83,7 @@ const sounds = {
   power: () => [659, 880, 1175].forEach((f, i) => tone(f, f * 1.02, 0.1, 'triangle', 0.13, i * 0.06)),
   pop: () => tone(900, 180, 0.12, 'triangle', 0.2),
   caw: () => { tone(620, 380, 0.12, 'sawtooth', 0.05); tone(580, 340, 0.14, 'sawtooth', 0.05, 0.16) },
+  medal: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.16, 'triangle', 0.12, i * 0.07)),
   tap: () => tone(440, 520, 0.05, 'triangle', 0.1),
   no: () => tone(170, 130, 0.14, 'square', 0.05),
 }
@@ -110,7 +111,7 @@ function newGame() {
     vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: randomY(false),
     items: [], crows: [], power: null, shield: false, safe: 0, slow: 1,
     freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
-    boardFrame: 0, coinBoard: null, shake: null, oldRecord: save.record, drop: -60,
+    boardFrame: 0, coinBoard: null, shake: null, oldRecord: save.record, earned: 0, end: 0,
   }
 }
 
@@ -202,7 +203,7 @@ function stepGame() {
   // Pato
   g.vsp += g.grv
   if (g.playing || g.dead) g.angle = Math.max(g.dead ? -80 : -10, Math.min(15, g.angle + (g.dead ? -4 : g.vsp <= 0 ? 2 : -2)))
-  g.y = Math.max(15 - top_, Math.min(H, g.y + g.vsp))
+  g.y = Math.max(15 - top_, Math.min(g.dead ? 900 : H, g.y + g.vsp)) // morto, cai para fora do ecrã
   if (g.y <= 15 - top_ && g.vsp < 0) g.vsp = 0
   g.sinceFlap++
   if (g.wing >= 0 && (g.wing += 1 / 3) > 9) g.wing = -1
@@ -318,7 +319,12 @@ function stepGame() {
     c.frame = grow(c.frame, save.coins >= 100 ? 9 : save.coins >= 10 ? 4 : 0)
     if (c.wait > 0) { c.up = Math.min(48, c.up + 3); if (c.up === 48) c.wait-- } else if ((c.up -= 3) <= 0) g.coinBoard = null
   }
-  if (g.dead && ++g.deadFor > 25) g.drop = Math.min(0, g.drop + 3)
+  if (g.dead && ++g.deadFor > 45) {
+    g.end++
+    const n = countUp(g.points)
+    if (n && n !== countUp(g.points, -1) && n % Math.ceil(g.points / 12) === 0) sounds.tap()
+    if (g.end === MEDAL_AT && medalFor(g.points) >= 0) sounds.medal()
+  }
 
   const s = g.shake
   if (s && --s.time <= 0 && (s.size -= 0.2) <= 0) g.shake = null
@@ -329,6 +335,7 @@ function earn(n, x, y, colors) {
   const g = game
   if (g.power && g.power.name === 'feather') n *= 2
   save.coins = Math.min(999, save.coins + n)
+  g.earned += n
   store()
   sounds.coin()
   burst(x, y, 6 * Math.min(n, 3), colors, 1.3, 0.03)
@@ -371,7 +378,13 @@ function die() {
   sounds.hit()
 }
 
-const isOver = () => game.dead && game.drop === 0
+// Tela do fim: o quadro cai, os pontos contam até ao total e só depois aparece a medalha
+const LANDED = 30
+const MEDAL_AT = 85
+const MEDALS = [10, 25, 50] // bronze, prata, ouro
+const medalFor = (points) => MEDALS.filter((m) => points >= m).length - 1
+const countUp = (total, ago = 0) => Math.round(total * Math.max(0, Math.min(1, (game.end + ago - LANDED) / 45)))
+const isOver = () => game.dead && game.end >= LANDED
 
 // ---------- Desenho ----------
 
@@ -469,6 +482,9 @@ function blink(name, y) {
 const BUTTONS = {
   store: () => ({ x: 178, y: 80 + safe, sprite: 'button_store' }),
   sound: () => ({ x: 178, y: 112 + safe, sprite: 'button_sound' }),
+  home: () => ({ x: 28, y: endTop() + 112, sprite: 'button_home' }),
+  again: () => ({ x: 63, y: endTop() + 112, sprite: 'button_again' }),
+  shop: () => ({ x: 160, y: endTop() + 112, sprite: 'button_store' }),
   exit: () => ({ x: 26, y: top_ + 26, sprite: 'button_exit' }),
   previous: () => ({ x: 58, y: top_ + 232, sprite: 'button_previous' }),
   next: () => ({ x: 130, y: top_ + 232, sprite: 'button_next' }),
@@ -483,7 +499,7 @@ function button(name) {
 function hits(name, p) {
   const b = BUTTONS[name]()
   const s = ATLAS[b.sprite]
-  const pad = name === 'buy' ? 2 : 7
+  const pad = ['buy', 'home', 'again', 'shop'].includes(name) ? 3 : 7
   return p.x > b.x - pad && p.x < b.x + s.w + pad && p.y > b.y - pad && p.y < b.y + s.h + pad
 }
 
@@ -546,20 +562,13 @@ function drawGame() {
     ctx.fillRect(0, 0, W, viewH)
   }
 
-  const over = g.dead && g.drop > -60
-  if (over) recordBoard(safe + g.drop)
+  if (g.end) return drawEnd()
   pointsBoard()
   powerBoard()
-  if (over && g.points > g.oldRecord) draw('new_record', 0, 99, safe + g.drop + 50)
   if (g.coinBoard) {
     const y = viewH - g.coinBoard.up
     draw('board_coins', g.coinBoard.frame, 8, y)
     number('numbers2', save.coins, 28, y + 16, 1)
-  }
-  if (isOver()) {
-    button('store')
-    button('sound')
-    blink('text_again', top_ + 170)
   }
   if (g.paused) {
     ctx.fillStyle = 'rgba(10, 38, 56, .6)'
@@ -567,6 +576,72 @@ function drawGame() {
     blink('text_resume', top_ + 170)
   }
 }
+
+function drawEnd() {
+  const g = game
+  const s = ATLAS.end_panel
+  const x = (W - s.w) / 2
+  // Cai de cima, passa um pouco do sítio e volta
+  const k = Math.min(1, g.end / LANDED) - 1
+  const drop = Math.round((1 + 2.4 * k * k * k + 1.4 * k * k - 1) * 260)
+  const y = endTop() + drop
+
+  ctx.fillStyle = `rgba(12, 46, 68, ${Math.min(0.55, g.end / 40)})`
+  ctx.fillRect(0, 0, W, viewH)
+  for (const post of [x + 24, x + s.w - 31]) piece('board_points', 20, 0, 7, 1, post, 0, 7, Math.max(0, y))
+  draw('end_panel', 0, x, y)
+
+  // O pato de patas para o ar em cima do quadro, com estrelas à roda
+  const skin = 'duck0' + (save.skin + 1)
+  const wide = ATLAS[skin].w === 32 ? 1 : 0
+  ctx.save()
+  ctx.translate(W / 2 - 16, snap(y + 4))
+  ctx.scale(1, -1)
+  draw(skin, 0, 0, 0)
+  ctx.fillStyle = '#131313'
+  for (const [i, j] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) ctx.fillRect(18 + wide + i, 6 + j, 1, 1)
+  ctx.restore()
+  for (let i = 0; i < 3; i++) {
+    const a = g.end / 16 + i * Math.PI * 2 / 3
+    draw('star', 0, Math.round(W / 2 - 1 + Math.cos(a) * 19), Math.round(y - 9 + Math.sin(a) * 4))
+  }
+
+  draw('end_title', 0, Math.round((W - ATLAS.end_title.w) / 2), y + 12)
+
+  const right = x + 143
+  const row = (label, at) => draw(label, 0, x + 56, y + at)
+  const small = (n, end, at) => number('numbers2', n, end - (String(n).length * 8 - 1) / 2, y + at, 1)
+  row('label_points', 42)
+  const points = countUp(g.points)
+  number('numbers', points, right - (String(points).length * 12 - 1) / 2, y + 35, 1)
+  row('label_record', 61)
+  small(save.record, right, 59)
+  if (g.points > g.oldRecord && g.end > LANDED + 45) draw('new_record', 0, right - String(save.record).length * 8 - 21, y + 57)
+  row('label_coins', 81)
+  small(g.earned, right, 79)
+
+  draw('medal_empty', 0, x + 18, y + 39)
+  const medal = medalFor(g.points)
+  const since = g.end - MEDAL_AT
+  if (medal >= 0 && since >= 0) {
+    draw('medal', medal, x + 18, y + 39 - Math.max(0, 8 - since * 2))
+    // Um brilho que passa de vez em quando
+    const shine = since % 110
+    if (shine < 12) {
+      ctx.fillStyle = '#ffffff'
+      const [cx, cy, r] = [x + 24, y + 55, shine < 3 || shine > 8 ? 1 : 2]
+      ctx.fillRect(cx - r, cy, r * 2 + 1, 1)
+      ctx.fillRect(cx, cy - r, 1, r * 2 + 1)
+    }
+  }
+
+  for (const name of ['home', 'again', 'shop']) {
+    const b = BUTTONS[name]()
+    draw(b.sprite, 0, b.x, b.y + drop)
+  }
+}
+
+const endTop = () => top_ + 122
 
 function drawShop() {
   background('wallpaper02')
@@ -662,7 +737,13 @@ function tap(p) {
     else if (hits('buy', p)) buy()
     return
   }
-  if (room === 'game' && !isOver()) return
+  if (room === 'game') {
+    if (!isOver()) return
+    if (hits('again', p)) { sounds.tap(); newGame() }
+    else if (hits('home', p)) { sounds.tap(); goTo(goHome) }
+    else if (hits('shop', p)) { sounds.tap(); goTo(openShop) }
+    return
+  }
   if (hits('store', p)) { sounds.tap(); goTo(openShop) }
   else if (hits('sound', p)) toggleSound()
   else newGame()

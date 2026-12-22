@@ -12,6 +12,7 @@ import re
 
 from PIL import Image
 
+from end_screen import end_screen
 from new_art import all_art
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -93,12 +94,17 @@ def text(*lines):
     return img
 
 
-def sound_buttons():
-    """O botão da roda dentada, que o jogo não usava, com um altifalante no lugar da roda."""
+def blank_button():
+    """O botão da roda dentada, que o jogo não usava, sem a roda."""
     base = frames('button_config')[0]
     for y in range(6, 20):
         for x in range(8, 20):
             base.putpixel((x, y), SHADE)
+    return base
+
+
+def sound_buttons():
+    base = blank_button()
     speaker = ['....i.......', '...ii.......', '..iii..i....', 'iiiii...i...', 'iiiii...i...',
                'iiiii...i...', 'iiiii...i...', '..iii..i....', '...ii.......', '....i.......']
     waves = [(9, 1), (10, 2), (11, 3), (11, 4), (11, 5), (11, 6), (10, 7), (9, 8)]
@@ -173,8 +179,8 @@ def main():
         sprites[name] = [hour(sky, name)]
     sprites['button_sound'] = sound_buttons()
     sprites.update(all_art())
+    sprites.update(end_screen(frames, blank_button()))
     sprites['text_start'] = [text('Toca para', 'começar')]
-    sprites['text_again'] = [text('Toca para', 'recomeçar')]
     sprites['text_resume'] = [text('Toca para', 'continuar')]
 
     size = 1600
