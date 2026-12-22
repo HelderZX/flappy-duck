@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.helderzx.flappyduck'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'com.helderzx.flappyduck'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    // Chave só para testes, igual em todas as máquinas, para um APK novo instalar por cima do anterior
+    signingConfigs {
+        debug {
+            storeFile file('../teste.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.teste' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // O jogo é a pasta web/, sem cópias
+    sourceSets.main.assets.srcDirs = ['../../web']
+}

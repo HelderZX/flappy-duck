@@ -14,16 +14,26 @@ A Flappy Bird-style game built with GameMaker Studio. Guide your duck through ob
 
 ## 📝 How to Play
 
-1. Open the project in GameMaker Studio and run the game.
-2. Tap, click, or press **Space** to make the duck flap.
-3. Navigate through the gaps between trunks.
-4. Collect coins to spend in the store.
-5. Try to beat your high score!
-6. Visit the store to unlock new duck skins.
+Tap, click or press **Space** to flap. Get past the trunks, collect coins and spend them on new ducks in the store.
+
+## 🛠️ Running it
+
+| Version | Where | How |
+|---|---|---|
+| Web | `web/` | Open `web/index.html` in a browser |
+| Android | `android/` | `cd android && ./gradlew assembleDebug` (needs the Android SDK); the APK ends up in `app/build/outputs/apk/debug/` |
+| GameMaker (original) | `FlappyDuck.yyp` | Open the project in GameMaker Studio |
+
+The web version is a rewrite of the GameMaker game with the same sprites, sizes, speeds and prices. The Android app shows the files in `web/`.
+After changing a sprite, run `python3 tools/sprites.py` (needs Pillow).
+
+`android/teste.keystore` only signs test builds. It must not be used for the Play Store.
 
 ## 💻 Tech Stack
 
-- GameMaker Studio (GML)
+- GameMaker Studio (GML) for the original
+- JavaScript and Canvas for the web version
+- Java and WebView for the Android app
 - Buffer-based save system for persistent data
 - JSON for save file serialization
 
