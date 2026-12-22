@@ -58,7 +58,7 @@ function fd_button_run(name) {
 		case "pause": fd_pause(); break;
 		case "leave": fd_leave(); break;
 		case "resume": fd_resume(); break;
-		case "again": fd_new_game(); break;
+		case "again": fd_go_to(fd_new_game); break;
 	}
 }
 
@@ -113,7 +113,7 @@ function fd_pointer_up(px, py) {
 	if (!is_struct(global.transition)) {
 		if (global.screen == "shop" && abs(px - from.x) > 24 && name == "") fd_turn(px < from.x ? 1 : -1);
 		else if (name != "") global.pending = { name: name, left: 6 };
-		else if (from.home && from.name == "" && global.screen == "home") fd_new_game();
+		else if (from.home && from.name == "" && global.screen == "home") fd_go_to(fd_new_game);
 	}
 }
 
@@ -159,7 +159,7 @@ function fd_input() {
 	else if (keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_enter)) {
 		if (moving) return;
 		if (global.screen == "shop") fd_buy();
-		else if (global.screen == "home" || fd_is_over()) fd_new_game();
+		else if (global.screen == "home" || fd_is_over()) fd_go_to(fd_new_game);
 		else if (G.paused) fd_resume();
 		else fd_press();
 	}

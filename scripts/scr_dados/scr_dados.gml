@@ -12,6 +12,7 @@
 #macro SWAY_FROM 25      // pontos a partir dos quais há troncos que se mexem
 #macro LANDED 30         // passos que o quadro do fim leva a cair
 #macro MEDAL_AT 85       // passo da tela de fim em que aparece a medalha
+#macro START_COUNT 60    // passos de cada número da contagem antes de a partida começar (3 segundos ao todo)
 #macro COUNT 40          // passos de cada número da contagem ao voltar da pausa
 #macro BACK 150          // passos até o voo estar outra vez à velocidade normal
 #macro RISE 36           // passos que a tabuleta da contagem leva a subir para fora do ecrã
@@ -109,7 +110,7 @@ function fd_init() {
 
 // Cores escritas como na web (0xRRGGBB); o GameMaker guarda-as ao contrário
 function fd_rgb(c) {
-	return ((c & 0xFF) << 16) | (c & 0xFF00) | ((c >> 16) & 0xFF);
+	return (c mod 256) * 65536 + (floor(c / 256) mod 256) * 256 + floor(c / 65536);
 }
 
 // Arredonda como o resto do jogo sempre arredondou: as metades sobem

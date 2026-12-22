@@ -272,7 +272,7 @@ function fd_draw_count() {
 	var by = fd_pause_top() - fd_round((2 * t * t * t - t * t) * (fd_pause_top() + 48));
 	fd_piece("board_points", 0, 0, 64, 4, bx, 0, 64, by);
 	fd_draw("board_points", 0, bx, by);
-	fd_draw("count", max(0, ceil(G.resuming / COUNT) - 1), bx + 28, by + 15);
+	fd_draw("count", max(0, ceil(G.resuming / G.per) - 1), bx + 28, by + 15);
 }
 
 function fd_draw_pause() {

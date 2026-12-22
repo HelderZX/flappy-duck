@@ -20,7 +20,8 @@ function fd_new_game() {
 	global.scroll = 0;
 	G = {
 		y: 200, vsp: 0, grv: 0, angle: 0, wing: -1, sinceFlap: 10, wait: 60,
-		playing: false, dead: false, deadFor: 0, paused: false, resuming: 0, back: BACK,
+		// Começa parado, com a contagem de três segundos
+		playing: false, dead: false, deadFor: 0, paused: true, resuming: START_COUNT * 3, per: START_COUNT, back: BACK,
 		vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: 0, nextSway: 0, count: 0, notes: [], label: undefined,
 		items: [], crows: [], boost: undefined, shield: false, safe: 0, slow: 1,
 		freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
@@ -125,12 +126,13 @@ function fd_touches(l, r, t, b, cx, cy, reach) {
 function fd_step_game() {
 	var g = G;
 	if (g.paused) {
-		if (g.resuming > 0) {
+		// A contagem só anda com a cortina já aberta
+		if (g.resuming > 0 && !is_struct(global.transition)) {
 			var was = g.resuming;
 			g.resuming--;
-			if (was mod COUNT == 1) {
+			if (was mod g.per == 1) {
 				if (g.resuming > 0) fd_sound("tap");
-				else { g.paused = false; g.back = 0; }
+				else { g.paused = false; g.back = 0; if (g.per == START_COUNT) g.wait = 1; } // acabada a contagem inicial, o pato parte logo
 			}
 		}
 		return;
@@ -417,6 +419,7 @@ function fd_pause() {
 function fd_resume() {
 	if (!fd_on_break()) return;
 	G.resuming = COUNT * 3;
+	G.per = COUNT;
 	fd_sound("tap");
 }
 
