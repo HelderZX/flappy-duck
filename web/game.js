@@ -135,6 +135,12 @@ function goHome() {
 
 function step() {
   frame++
+  // O botão afunda-se durante um instante antes de fazer o que faz, mesmo num toque muito rápido
+  if (pending && --pending.left <= 0) {
+    const { name } = pending
+    pending = null
+    if (BUTTONS[name].on() && !transition) BUTTONS[name].run()
+  }
   if (transition) {
     const last = ATLAS.transition.f.length + W / 48
     transition.sub += transition.out ? 0.75 : -0.75
@@ -158,6 +164,7 @@ function stepLogo() {
 }
 
 function stepShop() {
+  if (shop.short > 0) shop.short--
   if (shop.wing >= 0 && (shop.wing += 1 / 3) > 9) shop.wing = -1
   if (shop.dir) {
     shop.dx -= shop.dir * 14.4
@@ -398,9 +405,9 @@ function draw(name, i, x, y) {
 }
 
 // Um pedaço de um desenho, esticado: serve para prolongar o que o original cortava em 384
-function piece(name, sx, sy, sw, sh, x, y, w, h) {
+function piece(name, sx, sy, sw, sh, x, y, w, h, i = 0) {
   const s = ATLAS[name]
-  ctx.drawImage(sheet, s.f[0][0] + sx, s.f[0][1] + sy, sw, sh, snap(x), snap(y), w, h)
+  ctx.drawImage(sheet, s.f[i][0] + sx, s.f[i][1] + sy, sw, sh, snap(x), snap(y), w, h)
 }
 
 function number(font, n, cx, y, sep) {
@@ -479,28 +486,37 @@ function blink(name, y) {
   ctx.globalAlpha = 1
 }
 
+// Onde está cada botão, em que ecrã, que desenho usa e o que faz
 const BUTTONS = {
-  store: () => ({ x: 178, y: 80 + safe, sprite: 'button_store' }),
-  sound: () => ({ x: 178, y: 112 + safe, sprite: 'button_sound' }),
-  home: () => ({ x: 28, y: endTop() + 112, sprite: 'button_home' }),
-  again: () => ({ x: 63, y: endTop() + 112, sprite: 'button_again' }),
-  shop: () => ({ x: 160, y: endTop() + 112, sprite: 'button_store' }),
-  exit: () => ({ x: 26, y: top_ + 26, sprite: 'button_exit' }),
-  previous: () => ({ x: 58, y: top_ + 232, sprite: 'button_previous' }),
-  next: () => ({ x: 130, y: top_ + 232, sprite: 'button_next' }),
-  buy: () => ({ x: 62, y: top_ + 288, sprite: 'button_buy' }),
+  store: { on: () => room === 'home', at: () => [164, 78 + safe], art: () => ['store', 0], run: () => goTo(openShop) },
+  sound: { on: () => room === 'home', at: () => [164, 126 + safe], art: () => ['sound', save.sound ? 0 : 2], run: toggleSound },
+  exit: { on: () => room === 'shop', at: () => [26, top_ + 26], art: () => ['exit', 0], run: () => goTo(goHome) },
+  previous: { on: () => room === 'shop', at: () => [46, top_ + 217], art: () => ['previous', 0], run: () => turn(-1) },
+  next: { on: () => room === 'shop', at: () => [126, top_ + 217], art: () => ['next', 0], run: () => turn(1) },
+  buy: { on: () => room === 'shop', at: () => [44, top_ + 296], art: () => ['choose', !save.owned[shop.duck] ? 0 : shop.duck === save.skin ? 4 : 2], run: buy },
+  home: { on: () => room === 'game' && isOver(), at: () => [8, endTop() + 114], art: () => ['home', 0], run: () => goTo(goHome) },
+  again: { on: () => room === 'game' && isOver(), at: () => [56, endTop() + 114], art: () => ['again', 0], run: newGame },
+  shop: { on: () => room === 'game' && isOver(), at: () => [164, endTop() + 114], art: () => ['store', 0], run: () => goTo(openShop) },
 }
 
-function button(name) {
-  const b = BUTTONS[name]()
-  draw(b.sprite, name === 'sound' && !save.sound ? 1 : 0, b.x, b.y)
+let held = null // botão debaixo do dedo
+let pending = null // botão largado, à espera de se ver afundar
+
+function button(name, dy = 0) {
+  const [x, y] = BUTTONS[name].at()
+  const [art, i] = BUTTONS[name].art()
+  // O pato já escolhido fica com o botão em baixo
+  const sunk = held === name || (pending && pending.name === name) || (art === 'choose' && i === 4)
+  draw('button_' + art, i + (sunk ? 1 : 0), x, y + dy)
 }
 
-function hits(name, p) {
-  const b = BUTTONS[name]()
-  const s = ATLAS[b.sprite]
-  const pad = ['buy', 'home', 'again', 'shop'].includes(name) ? 3 : 7
-  return p.x > b.x - pad && p.x < b.x + s.w + pad && p.y > b.y - pad && p.y < b.y + s.h + pad
+function buttonAt(p) {
+  return Object.keys(BUTTONS).find((name) => {
+    if (!BUTTONS[name].on()) return false
+    const [x, y] = BUTTONS[name].at()
+    const s = ATLAS['button_' + BUTTONS[name].art()[0]]
+    return p.x > x - 2 && p.x < x + s.w + 2 && p.y > y - 3 && p.y < y + s.h + 3
+  }) || null
 }
 
 function drawHome() {
@@ -635,10 +651,7 @@ function drawEnd() {
     }
   }
 
-  for (const name of ['home', 'again', 'shop']) {
-    const b = BUTTONS[name]()
-    draw(b.sprite, 0, b.x, b.y + drop)
-  }
+  for (const name of ['home', 'again', 'shop']) button(name, drop)
 }
 
 const endTop = () => top_ + 122
@@ -662,15 +675,22 @@ function drawShop() {
   draw('wallpaper03', 0, 0, top_)
 
   draw('dots', mid, 78, top_ + 202)
-  button('exit'); button('previous'); button('next'); button('buy')
+  button('exit'); button('previous'); button('next')
 
   const owned = save.owned[mid]
-  draw('button_buy_text', !owned ? 1 : mid === save.skin ? 3 : 2, 62, top_ + 288)
-  if (!owned) numberEnding(PRICES[mid], 107, top_ + 296)
+  // A aba do preço só existe enquanto há preço
+  if (!owned) {
+    piece('button_buy', 0, 0, 90, 22, 62, top_ + 278, 90, 22)
+    piece('button_buy_text', 0, 0, 90, 22, 62, top_ + 278, 90, 22, 1)
+    numberEnding(PRICES[mid], 107, top_ + 286)
+  }
+  button('buy')
 
   const digits = String(save.coins).length
+  // Sem moedas que cheguem, o saldo abana
+  const no = shop.short ? Math.round(Math.sin(shop.short * 1.6) * 2) : 0
   draw('board_store_coins', digits - 1, 132, top_ + 26)
-  numberEnding(save.coins, 164, top_ + 31)
+  numberEnding(save.coins, 164 + no, top_ + 31)
 }
 
 function drawTransition() {
@@ -700,6 +720,12 @@ function press() {
   flap()
 }
 
+// Som e uma vibração curta assim que o dedo toca
+function feel() {
+  sounds.tap()
+  if (navigator.vibrate) navigator.vibrate(12)
+}
+
 function toggleSound() {
   save.sound = !save.sound
   store()
@@ -711,42 +737,22 @@ function turn(dir) {
   if (shop.dir) return
   shop.dir = dir
   shop.wing = -1
-  sounds.tap()
 }
 
 function buy() {
   const n = shop.duck
   if (shop.dir || (save.owned[n] && save.skin === n)) return
-  if (save.owned[n]) sounds.tap()
-  else if (save.coins >= PRICES[n]) {
+  if (!save.owned[n] && save.coins >= PRICES[n]) {
     save.owned[n] = true
     save.coins -= PRICES[n]
     sounds.buy()
-  } else return sounds.no()
+  } else if (!save.owned[n]) {
+    shop.short = 24
+    return sounds.no()
+  }
   save.skin = n
   shop.wing = 0
   store()
-}
-
-function tap(p) {
-  if (transition) return
-  if (room === 'shop') {
-    if (hits('exit', p)) { sounds.tap(); goTo(goHome) }
-    else if (hits('previous', p)) turn(-1)
-    else if (hits('next', p)) turn(1)
-    else if (hits('buy', p)) buy()
-    return
-  }
-  if (room === 'game') {
-    if (!isOver()) return
-    if (hits('again', p)) { sounds.tap(); newGame() }
-    else if (hits('home', p)) { sounds.tap(); goTo(goHome) }
-    else if (hits('shop', p)) { sounds.tap(); goTo(openShop) }
-    return
-  }
-  if (hits('store', p)) { sounds.tap(); goTo(openShop) }
-  else if (hits('sound', p)) toggleSound()
-  else newGame()
 }
 
 function point(e) {
@@ -756,20 +762,30 @@ function point(e) {
 
 let down = null
 window.addEventListener('pointerdown', (e) => {
-  if (e.button) return
-  // Um toque que acaba a jogada não a recomeça: só conta o que começar já com ela acabada
-  down = { ...point(e), menu: room !== 'game' || isOver() }
+  if (e.button || down || pending) return
+  const p = point(e)
+  down = { ...p, id: e.pointerId, name: transition ? null : buttonAt(p), home: room === 'home' && !transition }
+  held = down.name
+  if (held) feel()
   press()
 })
-window.addEventListener('pointerup', (e) => {
-  const from = down
-  down = null
-  if (!from || !from.menu) return
-  const p = point(e)
-  if (room === 'shop' && !transition && Math.abs(p.x - from.x) > 24) turn(p.x < from.x ? 1 : -1)
-  else tap(p)
+window.addEventListener('pointermove', (e) => {
+  // Sair de cima do botão desiste dele; voltar retoma
+  if (down && down.id === e.pointerId && down.name) held = buttonAt(point(e)) === down.name ? down.name : null
 })
-window.addEventListener('pointercancel', () => { down = null })
+window.addEventListener('pointerup', (e) => {
+  if (!down || down.id !== e.pointerId) return
+  const from = down
+  const p = point(e)
+  const name = held
+  down = null
+  held = null
+  if (transition) return
+  if (room === 'shop' && Math.abs(p.x - from.x) > 24 && !name) turn(p.x < from.x ? 1 : -1)
+  else if (name) pending = { name, left: 6 }
+  else if (from.home && !from.name && room === 'home') newGame()
+})
+window.addEventListener('pointercancel', () => { down = null; held = null })
 window.addEventListener('contextmenu', (e) => e.preventDefault())
 
 window.addEventListener('keydown', (e) => {

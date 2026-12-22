@@ -1,4 +1,4 @@
-"""As peças da tela de fim de partida, continuadas a partir das tabuletas, dos botões e das letras do jogo."""
+"""As peças da tela de fim de partida, continuadas a partir das tabuletas e das letras do jogo."""
 from PIL import Image
 
 from new_art import INK, PAL, all_art, ascii_art, outline
@@ -115,55 +115,6 @@ def panel(board, w=156, inside=90):
     return img
 
 
-J = ['..aaaa', '..bbbb', '..ddcc', '....cc', '....cc', '....cc', '....cc', 'a...cc', 'bcaacc', 'dccccd', '.dddd.']
-G = ['.aaaaa', 'abbbbb', 'bcddcc', 'cc..cc', 'cc..cc', 'cc..cc', 'ccaacc', 'dccccc', '.dddcc', 'aaaacc', 'cccccd', 'ddddd.']
-
-
-def play_button(buy, buy_text):
-    img = buy.crop((0, 22, 90, 48))
-    tones = {'a': PAL['l'], 'b': PAL['1'], 'c': PAL['2'], 'd': PAL['n']}
-
-    def letter(rows):
-        out = Image.new('RGBA', (6, 14))
-        for y, row in enumerate(rows):
-            for x, c in enumerate(row):
-                if c != '.':
-                    out.putpixel((x, y), tones[c] + (255,))
-        return out
-
-    cut = lambda x, w: buy_text.crop((8 + x, 24 + 5, 8 + x + w, 24 + 19))
-    g = Image.new('RGBA', (6, 14))
-    g.paste(letter(G).crop((0, 0, 6, 12)), (0, 2))
-    letters = [letter(J), cut(13, 6), g, cut(48, 6), cut(56, 5)]
-    x = (90 - sum(i.width + 2 for i in letters) + 2) // 2
-    for i in letters:
-        img.alpha_composite(i, (x, 7))
-        x += i.width + 2
-    return img
-
-
-HOUSE = [
-    '......11......',
-    '.....1221.....',
-    '....122221....',
-    '...12222221...',
-    '..1222222221..',
-    '.122222222221.',
-    'nn2222222222nn',
-    '..22222lll22..',
-    '..22222lnl22..',
-    '..22222lnl22..',
-    '..nnnnnnnnnn..',
-]
-
-
-def home_button(blank):
-    img = blank.copy()
-    house = ascii_art(HOUSE)
-    img.alpha_composite(house, (7, 7))
-    return img
-
-
 def star():
     return outline(ascii_art(['..y..', '..y..', 'yygyy', '.ygy.', '.g.g.']))
 
@@ -178,15 +129,13 @@ def empty_medal():
     return img
 
 
-def end_screen(frames, blank):
+def end_screen(frames):
     return {
         'end_panel': [panel(frames('board_points')[12])],
         'end_title': [title('Quac!')],
         'label_points': [label('Pontos')],
         'label_record': [label('Recorde')],
         'label_coins': [label('Moedas')],
-        'button_again': [play_button(frames('button_buy')[0], frames('button_buy_text')[1])],
-        'button_home': [home_button(blank)],
         'star': [star()],
         'medal_empty': [empty_medal()],
     }

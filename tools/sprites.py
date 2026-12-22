@@ -12,6 +12,7 @@ import re
 
 from PIL import Image
 
+from buttons import buttons
 from end_screen import end_screen
 from new_art import all_art
 
@@ -22,8 +23,7 @@ RES = os.path.join(ROOT, 'android/app/src/main/res')
 NAMES = ['wallpaper01', 'wallpaper02', 'wallpaper03', 'transition', 'trunk_up', 'trunk_down',
          'duck01', 'duck02', 'duck03', 'duck04', 'duck05', 'duck06', 'coin', 'new_record',
          'board_points', 'board_coins', 'board_record', 'board_store_coins', 'numbers', 'numbers2',
-         'button_buy', 'button_buy_text', 'button_exit', 'button_next', 'button_previous',
-         'button_store', 'dots', 'logo']
+         'button_buy', 'button_buy_text', 'dots', 'logo']
 
 LIGHT = (199, 207, 221, 255)
 SHADE = (146, 161, 185, 255)
@@ -97,28 +97,10 @@ def text(*lines):
 def blank_button():
     """O botão da roda dentada, que o jogo não usava, sem a roda."""
     base = frames('button_config')[0]
-    for y in range(6, 20):
-        for x in range(8, 20):
+    for y in range(5, 21):
+        for x in range(7, 21):
             base.putpixel((x, y), SHADE)
     return base
-
-
-def sound_buttons():
-    base = blank_button()
-    speaker = ['....i.......', '...ii.......', '..iii..i....', 'iiiii...i...', 'iiiii...i...',
-               'iiiii...i...', 'iiiii...i...', '..iii..i....', '...ii.......', '....i.......']
-    waves = [(9, 1), (10, 2), (11, 3), (11, 4), (11, 5), (11, 6), (10, 7), (9, 8)]
-    on, off = base.copy(), base.copy()
-    icon = drawn(speaker)
-    on.paste(icon, (8, 8), icon)
-    for x, y in waves:
-        on.putpixel((8 + x, 8 + y), INK)
-    mute = drawn([r[:5] for r in speaker])
-    off.paste(mute, (8, 8), mute)
-    for d in range(5):
-        off.putpixel((15 + d, 10 + d), INK)
-        off.putpixel((19 - d, 10 + d), INK)
-    return [on, off]
 
 
 def mix(a, b, t):
@@ -177,9 +159,9 @@ def main():
         sky.putpixel((2, y), sky.getpixel((3, y)))
     for name in HOURS:
         sprites[name] = [hour(sky, name)]
-    sprites['button_sound'] = sound_buttons()
+    sprites.update(buttons(blank_button(), frames('button_exit')[0]))
     sprites.update(all_art())
-    sprites.update(end_screen(frames, blank_button()))
+    sprites.update(end_screen(frames))
     sprites['text_start'] = [text('Toca para', 'começar')]
     sprites['text_resume'] = [text('Toca para', 'continuar')]
 
