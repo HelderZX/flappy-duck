@@ -72,7 +72,7 @@ def title(word, letters=None):
     return img
 
 
-def panel(board, w=156, inside=90):
+def panel(board, w=184, inside=90):
     """A tabuleta dos pontos, mais larga e mais alta. Os veios da madeira são espalhados de novo."""
     def wide(top, bottom):
         strip = board.crop((0, top, 64, bottom))
@@ -98,18 +98,18 @@ def panel(board, w=156, inside=90):
             img.putpixel((w - 1 - x - i, 7 + inside + y), PAL[c] + (255,))
     # Encaixe da medalha, cavado no quadro
     for y in range(34, 76):
-        for x in range(13, 47):
-            edge = x in (13, 46) or y in (34, 75)
-            if edge and (x in (13, 46)) and (y in (34, 75)):
+        for x in range(18, 52):
+            edge = x in (18, 51) or y in (34, 75)
+            if edge and (x in (18, 51)) and (y in (34, 75)):
                 continue
             img.putpixel((x, y), INK if edge else NAVY)
     for y in range(35, 75):
-        img.putpixel((47, y), (25, 94, 79, 255))
-    for x in range(14, 46):
+        img.putpixel((52, y), (25, 94, 79, 255))
+    for x in range(19, 51):
         img.putpixel((x, 76), (25, 94, 79, 255))
     # Riscos que separam as linhas
     for y in (55, 74):
-        for x in range(56, 144, 3):
+        for x in range(64, 166, 3):
             img.putpixel((x, y), NAVY)
             img.putpixel((x + 1, y), NAVY)
     return img

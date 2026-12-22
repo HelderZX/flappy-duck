@@ -487,7 +487,7 @@ function pointsBoard() {
 function powerBoard() {
   const p = game.power
   if (!p || game.dead) return
-  const x = 151
+  const x = 150
   if (p.left < 90 && frame % 16 < 6) return
   if (safe) piece('board_points', 0, 0, 64, 4, x, 0, 64, safe)
   draw('board_points', 0, x, safe)
@@ -508,14 +508,14 @@ function blink(name, y) {
 // Onde está cada botão, em que ecrã, que desenho usa e o que faz
 const BUTTONS = {
   store: { on: () => room === 'home', at: () => [164, 34 + safe], art: () => ['store', 0], run: () => goTo(openShop) },
-  sound: { on: () => room === 'home', at: () => [164, 82 + safe], art: () => ['sound', save.sound ? 0 : 2], run: toggleSound },
+  sound: { on: () => room === 'home', at: () => [164, 83 + safe], art: () => ['sound', save.sound ? 0 : 2], run: toggleSound },
   exit: { on: () => room === 'shop', at: () => [26, top_ + 26], art: () => ['exit', 0], run: () => goTo(goHome) },
-  previous: { on: () => room === 'shop', at: () => [46, top_ + 217], art: () => ['previous', 0], run: () => turn(-1) },
-  next: { on: () => room === 'shop', at: () => [126, top_ + 217], art: () => ['next', 0], run: () => turn(1) },
+  previous: { on: () => room === 'shop', at: () => [44, top_ + 217], art: () => ['previous', 0], run: () => turn(-1) },
+  next: { on: () => room === 'shop', at: () => [128, top_ + 217], art: () => ['next', 0], run: () => turn(1) },
   buy: { on: () => room === 'shop', at: () => [44, top_ + 296], art: () => ['choose', !save.owned[shop.duck] ? 0 : shop.duck === save.skin ? 4 : 2], run: buy },
-  home: { on: () => room === 'game' && isOver(), at: () => [8, endTop() + 114], art: () => ['home', 0], run: () => goTo(goHome) },
-  again: { on: () => room === 'game' && isOver(), at: () => [56, endTop() + 114], art: () => ['again', 0], run: newGame },
-  shop: { on: () => room === 'game' && isOver(), at: () => [164, endTop() + 114], art: () => ['store', 0], run: () => goTo(openShop) },
+  home: { on: () => room === 'game' && isOver(), at: () => [16, endTop() + 114], art: () => ['home', 0], run: () => goTo(goHome) },
+  again: { on: () => room === 'game' && isOver(), at: () => [66, endTop() + 114], art: () => ['again', 0], run: newGame },
+  shop: { on: () => room === 'game' && isOver(), at: () => [156, endTop() + 114], art: () => ['store', 0], run: () => goTo(openShop) },
 }
 
 let held = null // botão debaixo do dedo
@@ -612,8 +612,8 @@ function drawGame() {
   if (g.label) draw(g.label.name, 0, Math.round((W - ATLAS[g.label.name].w) / 2), safe + 60 - Math.max(0, g.label.left - 74))
   if (g.coinBoard) {
     const y = viewH - g.coinBoard.up
-    draw('board_coins', g.coinBoard.frame, 8, y)
-    number('numbers2', save.coins, 28, y + 16, 1)
+    draw('board_coins', g.coinBoard.frame, 10, y)
+    number('numbers2', save.coins, 30, y + 16, 1)
   }
   if (g.paused) {
     ctx.fillStyle = 'rgba(10, 38, 56, .6)'
@@ -653,8 +653,8 @@ function drawEnd() {
 
   draw('end_title', 0, Math.round((W - ATLAS.end_title.w) / 2), y + 12)
 
-  const right = x + 143
-  const row = (label, at) => draw(label, 0, x + 56, y + at)
+  const right = x + 165
+  const row = (label, at) => draw(label, 0, x + 64, y + at)
   const small = (n, end, at) => number('numbers2', n, end - (String(n).length * 8 - 1) / 2, y + at, 1)
   row('label_points', 42)
   const points = countUp(g.points)
@@ -662,19 +662,19 @@ function drawEnd() {
   row('label_record', 61)
   small(save.record, right, 59)
   if (g.points > g.oldRecord && g.end > LANDED + 45) draw('new_record', 0, right - String(save.record).length * 8 - 21, y + 57)
-  row('label_coins', 81)
-  small(g.earned, right, 79)
+  row('label_coins', 80)
+  small(g.earned, right, 78)
 
-  draw('medal_empty', 0, x + 18, y + 39)
+  draw('medal_empty', 0, x + 23, y + 39)
   const medal = medalFor(g.points)
   const since = g.end - MEDAL_AT
   if (medal >= 0 && since >= 0) {
-    draw('medal', medal, x + 18, y + 39 - Math.max(0, 8 - since * 2))
+    draw('medal', medal, x + 23, y + 39 - Math.max(0, 8 - since * 2))
     // Um brilho que passa de vez em quando
     const shine = since % 110
     if (shine < 12) {
       ctx.fillStyle = '#ffffff'
-      const [cx, cy, r] = [x + 24, y + 55, shine < 3 || shine > 8 ? 1 : 2]
+      const [cx, cy, r] = [x + 29, y + 55, shine < 3 || shine > 8 ? 1 : 2]
       ctx.fillRect(cx - r, cy, r * 2 + 1, 1)
       ctx.fillRect(cx, cy - r, 1, r * 2 + 1)
     }

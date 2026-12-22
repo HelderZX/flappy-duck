@@ -126,7 +126,7 @@ def pair(frame, rows, lift=0):
 
 def buttons(blank, exit_src):
     square = stretch(blank, 44, 40, 10)
-    wide = stretch(blank, 104, 40, 10)
+    wide = stretch(blank, 84, 40, 10)
     broad = stretch(blank, 128, 40, 10)
     # O "X" da loja encosta à moldura, por isso tem o seu próprio feitio
     x_blank = exit_src.copy()
