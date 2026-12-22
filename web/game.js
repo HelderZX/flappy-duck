@@ -123,7 +123,7 @@ function newGame() {
     vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: nextGap(-88, 2, false), count: 0, notes: [], label: null,
     items: [], crows: [], power: null, shield: false, safe: 0, slow: 1,
     freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
-    boardFrame: 0, coinBoard: null, shake: null, oldRecord: save.record, earned: 0, end: 0,
+    coinBoard: null, shake: null, oldRecord: save.record, earned: 0, end: 0,
   }
 }
 
@@ -188,8 +188,9 @@ function stepShop() {
   }
 }
 
-// As tabuletas alargam até ao quadro certo; só nesse o número fica centrado
-const grow = (now, end) => now < end ? Math.min(end, now + 0.75) : Math.max(end, now - 0.75)
+// Cada tabuleta tem um desenho por número de algarismos. Muda de uma vez com o número: nos desenhos
+// intermédios do original o número não cabe ou fica fora do centro.
+const boardFor = (n, frames) => frames[String(n).length - 1]
 
 function start() {
   game.wait = 0
@@ -338,10 +339,8 @@ function stepGame() {
   g.trunks = g.trunks.filter((t) => t.x > -48)
 
   // Tabuletas
-  g.boardFrame = grow(g.boardFrame, g.points >= 100 ? 12 : g.points >= 10 ? 6 : 0)
   const c = g.coinBoard
   if (c) {
-    c.frame = grow(c.frame, save.coins >= 100 ? 9 : save.coins >= 10 ? 4 : 0)
     if (c.wait > 0) { c.up = Math.min(48, c.up + 3); if (c.up === 48) c.wait-- } else if ((c.up -= 3) <= 0) g.coinBoard = null
   }
   if (g.dead && ++g.deadFor > 45) {
@@ -365,7 +364,7 @@ function earn(n, x, y, colors) {
   sounds.coin()
   if (n > 1) g.notes.push({ coins: n, x, y: y - 16, life: 50 })
   burst(x, y, 6 * Math.min(n, 3), colors, 1.3, 0.03)
-  g.coinBoard = { up: g.coinBoard ? g.coinBoard.up : 0, wait: 60, frame: g.coinBoard ? g.coinBoard.frame : 0 }
+  g.coinBoard = { up: g.coinBoard ? g.coinBoard.up : 0, wait: 60 }
 }
 
 // Um choque: a bolha rebenta e dá um segundo para sair dali; sem ela, acaba a partida
@@ -472,15 +471,15 @@ function recordBoard(y) {
   // A trave prolonga-se para cima, até ao topo do ecrã
   for (let end = y; end > 0; end -= 8) piece('board_record', 0, 0, 216, 8, 0, end - 8, 216, 8)
   draw('board_record', 0, 0, y)
-  number('numbers2', save.record, 108, y + 28, 1)
+  number('numbers2', save.record, 107, y + 28, 1)
 }
 
 function pointsBoard() {
   const g = game
   // Os cordões chegam ao topo do ecrã
   if (safe) piece('board_points', 0, 0, 64, 4, 8, 0, 64, safe)
-  draw('board_points', g.boardFrame, 8, safe)
-  number('numbers', g.points, 40, safe + 16 - (g.bump > 4 ? 2 : g.bump > 0 ? 1 : 0), 3)
+  draw('board_points', boardFor(g.points, [0, 6, 12]), 8, safe)
+  number('numbers', g.points, 40, safe + 15 - (g.bump > 4 ? 2 : g.bump > 0 ? 1 : 0), 3)
 }
 
 // Tabuleta à direita com o poder em uso e o tempo que lhe resta
@@ -612,7 +611,7 @@ function drawGame() {
   if (g.label) draw(g.label.name, 0, Math.round((W - ATLAS[g.label.name].w) / 2), safe + 60 - Math.max(0, g.label.left - 74))
   if (g.coinBoard) {
     const y = viewH - g.coinBoard.up
-    draw('board_coins', g.coinBoard.frame, 10, y)
+    draw('board_coins', boardFor(save.coins, [0, 4, 9]), 10, y)
     number('numbers2', save.coins, 30, y + 16, 1)
   }
   if (g.paused) {
