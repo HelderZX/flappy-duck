@@ -138,7 +138,7 @@ function newGame() {
   scroll = 0
   game = {
     y: 200, vsp: 0, grv: 0, angle: 0, wing: -1, sinceFlap: 10, wait: 60,
-    playing: false, dead: false, deadFor: 0, paused: false, resuming: 0,
+    playing: false, dead: false, deadFor: 0, paused: false, resuming: 0, back: BACK,
     vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: nextGap(-88, 2, false), count: 0, notes: [], label: null,
     items: [], crows: [], power: null, shield: false, safe: 0, slow: 1,
     freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
@@ -232,11 +232,15 @@ function stepGame() {
   if (g.paused) {
     if (g.resuming && g.resuming-- % COUNT === 1) {
       if (g.resuming) sounds.tap()
-      else g.paused = false
+      else { g.paused = false; g.back = 0 }
     }
     return
   }
   if (g.freeze > 0) { g.freeze--; return }
+  // Depois da pausa o tempo volta aos poucos, para o pato e para tudo o resto por igual
+  if (g.back < BACK) g.back++
+  const ease = g.back / BACK
+  const pace = g.dead ? 1 : 0.2 + 0.8 * ease * ease * (3 - 2 * ease)
   if (g.flash > 0) g.flash--
   if (g.bump > 0) g.bump--
   const sky = Math.floor(g.points / SKY_EVERY) % SKIES.length
@@ -249,20 +253,20 @@ function stepGame() {
   if (g.wait > 0 && --g.wait === 0) start()
 
   // Pato
-  g.vsp += g.grv
-  if (g.playing || g.dead) g.angle = Math.max(g.dead ? -80 : -10, Math.min(15, g.angle + (g.dead ? -4 : g.vsp <= 0 ? 2 : -2)))
-  g.y = Math.max(15 - top_, Math.min(g.dead ? 900 : H, g.y + g.vsp)) // morto, cai para fora do ecrã
+  g.vsp += g.grv * pace
+  if (g.playing || g.dead) g.angle = Math.max(g.dead ? -80 : -10, Math.min(15, g.angle + (g.dead ? -4 : g.vsp <= 0 ? 2 : -2) * pace))
+  g.y = Math.max(15 - top_, Math.min(g.dead ? 900 : H, g.y + g.vsp * pace)) // morto, cai para fora do ecrã
   if (g.y <= 15 - top_ && g.vsp < 0) g.vsp = 0
   g.sinceFlap++
   if (g.wing >= 0 && (g.wing += 1 / 3) > 9) g.wing = -1
 
   if (g.playing) {
-    if (g.power && --g.power.left <= 0) g.power = null
-    if (g.safe > 0) g.safe--
+    if (g.power && (g.power.left -= pace) <= 0) g.power = null
+    if (g.safe > 0) g.safe = Math.max(0, g.safe - pace)
     g.slow = lerp(g.slow, g.power && g.power.name === 'hourglass' ? 0.6 : 1, 0.08)
     const full = speedAt(g.points)
-    g.vel = full * g.slow
-    if ((g.counter += g.slow) >= 90) {
+    g.vel = full * g.slow * pace
+    if ((g.counter += g.slow * pace) >= 90) {
       g.counter = 0
       const y = g.nextY
       const sway = g.nextSway || 0
@@ -301,7 +305,7 @@ function stepGame() {
   const box = { l: DUCK_X - 9, r: DUCK_X + 10, t: g.y - 8, b: g.y + 10 }
   for (const t of g.trunks) {
     t.x -= g.vel
-    if (t.sway && !g.dead) t.y = t.base + Math.sin((t.t += 0.03 * g.slow)) * t.sway
+    if (t.sway && !g.dead) t.y = t.base + Math.sin((t.t += 0.03 * g.slow * pace)) * t.sway
     const gapTop = t.y + 246
     const mid = gapTop + t.gap / 2
     if (g.dead) continue
@@ -354,8 +358,8 @@ function stepGame() {
   g.items = g.items.filter((i) => i.x > -20 && !i.taken)
 
   for (const c of g.crows) {
-    c.x -= g.vel + (g.dead ? 1.5 : 0.35 * g.slow)
-    c.t += 0.16 * g.slow
+    c.x -= g.vel + (g.dead ? 1.5 : 0.35 * g.slow * pace)
+    c.t += 0.16 * g.slow * pace
     c.y = c.base + Math.sin(c.t / 3) * 7
     if (!c.heard && c.x < W) { c.heard = true; sounds.caw() }
     if (!g.dead && !g.safe && box.r > c.x - 13 && box.l < c.x + 11 && box.b > c.y - 5 && box.t < c.y + 7) hurt()
@@ -439,6 +443,10 @@ const medalFor = (points) => MEDALS.filter((m) => points >= m).length - 1
 const countUp = (total, ago = 0) => Math.round(total * Math.max(0, Math.min(1, (game.end + ago - LANDED) / 45)))
 // Contagem antes de voltar ao voo, para dar tempo de pôr o dedo no sítio
 const COUNT = 40
+// Passos até o voo estar outra vez à velocidade normal
+const BACK = 150
+// Passos que a tabuleta da contagem leva a subir para fora do ecrã
+const RISE = 36
 const onBreak = () => room === 'game' && game.paused && !game.resuming
 
 function pause() {
@@ -669,7 +677,10 @@ function drawGame() {
     draw('board_coins', boardFor(save.coins, [0, 4, 9, 10]), 6, y)
     number('numbers2', save.coins, 30, y + 16, 1)
   }
-  if (!g.paused) button('pause')
+  if (!g.paused) {
+    if (g.back < RISE && !g.dead) drawCount()
+    button('pause')
+  }
   else if (g.resuming) drawCount()
   else drawPause()
 }
@@ -739,10 +750,12 @@ function drawEnd() {
 
 function drawCount() {
   const x = 75
-  const y = pauseTop()
+  // Ao sair desce um pouco, a ganhar balanço, e sobe
+  const t = game.resuming ? 0 : game.back / RISE
+  const y = pauseTop() - Math.round((2 * t * t * t - t * t) * (pauseTop() + 48))
   piece('board_points', 0, 0, 64, 4, x, 0, 64, y)
   draw('board_points', 0, x, y)
-  draw('count', Math.ceil(game.resuming / COUNT) - 1, x + 28, y + 15)
+  draw('count', Math.max(0, Math.ceil(game.resuming / COUNT) - 1), x + 28, y + 15)
 }
 
 function drawPause() {
