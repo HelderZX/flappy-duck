@@ -31,17 +31,18 @@ FAT = {
     'D': ['xxxxxxx.', 'xxxxxxxx', 'xxxxxxxx'] + ['xxx..xxx'] * 8 + ['xxxxxxxx', 'xxxxxxxx', 'xxxxxxx.'],
     'M': ['xxx....xxx', 'xxxx..xxxx', 'xxxxxxxxxx', 'xxxxxxxxxx', 'xxx.xx.xxx', 'xxx.xx.xxx'] + ['xxx....xxx'] * 8,
     'Í': ['...xxx', '..xxx.', '......'] + ['.xxx..'] * 11,
-    's': [''] * 4 + ['.xxxxxxx', 'xxxxxxxx', 'xxx.....', 'xxxxxxx.', 'xxxxxxxx', '.xxxxxxx', '.....xxx', '.....xxx', 'xxxxxxxx', 'xxxxxxx.'],
     'v': [''] * 4 + ['xxx..xxx'] * 6 + ['xxxxxxxx', '.xxxxxx.', '..xxxx..', '...xx...'],
     'x': [''] * 6 + ['xxx.xxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '.xxxxx.', 'xxxxxxx', 'xxx.xxx'],
-    '2': ['.xxxxxx.', 'xxxxxxxx', 'xxx..xxx', '.....xxx', '.....xxx', '....xxxx', '...xxxx.', '..xxxx..', '.xxxx...', 'xxxx....',
-          'xxx.....', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'],
     ' ': ['...'],
     'l': ['xxx'] * 14,
     'i': ['xxx', 'xxx', '', ''] + ['xxx'] * 10,
 }
 
 ICONS = {
+    'pause': ['xxxxx....xxxxx'] * 16,
+    'resume': ['xx..............', 'xxxx............', 'xxxxxx..........', 'xxxxxxxx........', 'xxxxxxxxxx......', 'xxxxxxxxxxxx....',
+               'xxxxxxxxxxxxxx..', 'xxxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx..', 'xxxxxxxxxxxx....', 'xxxxxxxxxx......',
+               'xxxxxxxx........', 'xxxxxx..........', 'xxxx............', 'xx..............'],
     'next': ['.........xx........', '.........xxx.......', '.........xxxx......', '.........xxxxx.....', 'xxxxxxxxxxxxxxx....',
              'xxxxxxxxxxxxxxxx...', 'xxxxxxxxxxxxxxxxx..', 'xxxxxxxxxxxxxxxxx..', 'xxxxxxxxxxxxxxxx...', 'xxxxxxxxxxxxxxx....',
              '.........xxxxx.....', '.........xxxx......', '.........xxx.......', '.........xx........'],
@@ -137,6 +138,8 @@ def buttons(blank, exit_src):
     out = {
         'button_store': pair(square, ICONS['store']),
         'button_home': pair(square, ICONS['home']),
+        'button_pause': pair(square, ICONS['pause']),
+        'button_resume': pair(wide, ICONS['resume']),
         'button_next': pair(square, ICONS['next']),
         'button_previous': pair(square, ICONS['previous']),
         'button_sound': pair(square, ICONS['sound']) + pair(square, ICONS['mute']),

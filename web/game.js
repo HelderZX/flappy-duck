@@ -138,7 +138,7 @@ function newGame() {
   scroll = 0
   game = {
     y: 200, vsp: 0, grv: 0, angle: 0, wing: -1, sinceFlap: 10, wait: 60,
-    playing: false, dead: false, deadFor: 0, paused: false,
+    playing: false, dead: false, deadFor: 0, paused: false, resuming: 0,
     vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: nextGap(-88, 2, false), count: 0, notes: [], label: null,
     items: [], crows: [], power: null, shield: false, safe: 0, slow: 1,
     freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
@@ -229,7 +229,13 @@ function flap() {
 
 function stepGame() {
   const g = game
-  if (g.paused) return
+  if (g.paused) {
+    if (g.resuming && g.resuming-- % COUNT === 1) {
+      if (g.resuming) sounds.tap()
+      else g.paused = false
+    }
+    return
+  }
   if (g.freeze > 0) { g.freeze--; return }
   if (g.flash > 0) g.flash--
   if (g.bump > 0) g.bump--
@@ -431,6 +437,21 @@ const MEDAL_AT = 85
 const MEDALS = [10, 25, 50] // bronze, prata, ouro
 const medalFor = (points) => MEDALS.filter((m) => points >= m).length - 1
 const countUp = (total, ago = 0) => Math.round(total * Math.max(0, Math.min(1, (game.end + ago - LANDED) / 45)))
+// Contagem antes de voltar ao voo, para dar tempo de pôr o dedo no sítio
+const COUNT = 40
+const onBreak = () => room === 'game' && game.paused && !game.resuming
+
+function pause() {
+  game.paused = true
+  game.resuming = 0
+}
+
+function resume() {
+  if (!onBreak()) return
+  game.resuming = COUNT * 3
+  sounds.tap()
+}
+
 const isOver = () => game.dead && game.end >= LANDED
 
 // ---------- Desenho ----------
@@ -508,7 +529,7 @@ function pointsBoard() {
 function powerBoard() {
   const p = game.power
   if (!p || game.dead) return
-  const x = 150
+  const x = 85
   if (p.left < 90 && frame % 16 < 6) return
   if (safe) piece('board_points', 0, 0, 64, 4, x, 0, 64, safe)
   draw('board_points', 0, x, safe)
@@ -534,6 +555,10 @@ const BUTTONS = {
   previous: { on: () => room === 'shop', at: () => [44, top_ + 217], art: () => ['previous', 0], run: () => turn(-1) },
   next: { on: () => room === 'shop', at: () => [128, top_ + 217], art: () => ['next', 0], run: () => turn(1) },
   buy: { on: () => room === 'shop', at: () => [44, top_ + 296], art: () => ['choose', !save.owned[shown()] ? 0 : shown() === save.skin ? 4 : 2], run: buy },
+  pause: { on: () => room === 'game' && !game.dead && !game.paused, at: () => [166, safe + 6], art: () => ['pause', 0], run: pause },
+  leave: { on: onBreak, at: () => [16, pauseTop() + 60], art: () => ['home', 0], run: leave },
+  resume: { on: onBreak, at: () => [66, pauseTop() + 60], art: () => ['resume', 0], run: resume },
+  mute: { on: onBreak, at: () => [156, pauseTop() + 60], art: () => ['sound', save.sound ? 0 : 2], run: toggleSound },
   home: { on: () => room === 'game' && isOver(), at: () => [16, endTop() + 114], art: () => ['home', 0], run: () => goTo(goHome) },
   again: { on: () => room === 'game' && isOver(), at: () => [66, endTop() + 114], art: () => ['again', 0], run: newGame },
   shop: { on: () => room === 'game' && isOver(), at: () => [156, endTop() + 114], art: () => ['store', 0], run: () => goTo(openShop) },
@@ -644,11 +669,9 @@ function drawGame() {
     draw('board_coins', boardFor(save.coins, [0, 4, 9, 10]), 6, y)
     number('numbers2', save.coins, 30, y + 16, 1)
   }
-  if (g.paused) {
-    ctx.fillStyle = 'rgba(10, 38, 56, .6)'
-    ctx.fillRect(0, 0, W, viewH)
-    blink('text_resume', top_ + 170)
-  }
+  if (!g.paused) button('pause')
+  else if (g.resuming) drawCount()
+  else drawPause()
 }
 
 function drawEnd() {
@@ -714,6 +737,27 @@ function drawEnd() {
   for (const name of ['home', 'again', 'shop']) button(name, drop)
 }
 
+function drawCount() {
+  const x = 75
+  const y = pauseTop()
+  piece('board_points', 0, 0, 64, 4, x, 0, 64, y)
+  draw('board_points', 0, x, y)
+  draw('count', Math.ceil(game.resuming / COUNT) - 1, x + 28, y + 15)
+}
+
+function drawPause() {
+  const s = ATLAS.pause_panel
+  const x = (W - s.w) / 2
+  const y = pauseTop()
+  ctx.fillStyle = 'rgba(12, 46, 68, .55)'
+  ctx.fillRect(0, 0, W, viewH)
+  for (const post of [x + 24, x + s.w - 31]) piece('board_points', 20, 0, 7, 1, post, 0, 7, y)
+  draw('pause_panel', 0, x, y)
+  draw('pause_title', 0, Math.round((W - ATLAS.pause_title.w) / 2), y + 17)
+  for (const name of ['leave', 'resume', 'mute']) button(name)
+}
+
+const pauseTop = () => top_ + 130
 const endTop = () => top_ + 122
 
 function drawShop() {
@@ -774,9 +818,7 @@ function render() {
 
 function press() {
   wakeAudio()
-  if (transition || room !== 'game') return
-  if (game.paused) game.paused = false
-  else if (game.dead) return
+  if (transition || room !== 'game' || game.paused || game.dead) return
   flap()
 }
 
@@ -826,8 +868,14 @@ window.addEventListener('pointerdown', (e) => {
   const p = point(e)
   down = { ...p, id: e.pointerId, name: transition ? null : buttonAt(p), home: room === 'home' && !transition }
   held = down.name
-  if (held) feel()
-  press()
+  if (!held) return press()
+  wakeAudio()
+  feel()
+  // A pausa é logo ao tocar: esperar pelo botão a afundar custava a partida
+  if (held === 'pause') {
+    held = down.name = null
+    pause()
+  }
 })
 window.addEventListener('pointermove', (e) => {
   // Sair de cima do botão desiste dele; voltar retoma
@@ -853,11 +901,13 @@ window.addEventListener('keydown', (e) => {
   const go = e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter'
   if (go) e.preventDefault()
   if (e.code === 'Escape') back()
+  else if (e.code === 'KeyP' && room === 'game' && !game.dead && !transition) game.paused ? resume() : pause()
   else if (go) {
     wakeAudio()
     if (transition) return
     if (room === 'shop') buy()
     else if (room === 'home' || isOver()) newGame()
+    else if (game.paused) resume()
     else press()
   } else if (room === 'shop' && !transition && e.code === 'ArrowLeft') turn(-1)
   else if (room === 'shop' && !transition && e.code === 'ArrowRight') turn(1)
@@ -867,15 +917,19 @@ window.addEventListener('keydown', (e) => {
 function back() {
   if (room === 'home') return false
   // A meio de uma partida, o primeiro "voltar" só pausa
-  if (room === 'game' && game.playing && !game.paused) { game.paused = true; return true }
+  if (room === 'game' && !game.dead && !onBreak()) pause()
+  else leave()
+  return true
+}
+
+function leave() {
   if (room === 'game' && game.points > save.record) { save.record = game.points; store() }
   goTo(goHome)
-  return true
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (room === 'game' && game.playing) game.paused = true
+    if (room === 'game' && !game.dead) pause()
     if (audio) audio.suspend()
   } else wakeAudio()
 })

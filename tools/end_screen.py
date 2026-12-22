@@ -1,4 +1,4 @@
-"""As peças da tela de fim de partida, continuadas a partir das tabuletas e das letras do jogo."""
+"""As peças das telas de fim de partida e de pausa, continuadas a partir das tabuletas e das letras do jogo."""
 from PIL import Image
 
 from new_art import INK, PAL, all_art, ascii_art, outline
@@ -31,6 +31,13 @@ FAT = {
                      'xxxxxxxx', '.xxxxxxx'],
     'c': [''] * 4 + ['..xxxxx', '.xxxxxx', 'xxxx...', 'xxx....', 'xxx....', 'xxx....', 'xxxx...', 'xxxxxxx', '.xxxxxx',
                      '..xxxxx'],
+    'P': ['xxxxxxx.', 'xxxxxxxx', 'xxxxxxxx', 'xxx..xxx', 'xxx..xxx', 'xxx..xxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxx.'] + ['xxx.....'] * 5,
+    's': [''] * 4 + ['.xxxxxxx', 'xxxxxxxx', 'xxx.....', 'xxxxxxx.', 'xxxxxxxx', '.xxxxxxx', '.....xxx', '.....xxx', 'xxxxxxxx', 'xxxxxxx.'],
+    '1': ['..xxx', '.xxxx', 'xxxxx', 'xxxxx'] + ['..xxx'] * 10,
+    '2': ['.xxxxxx.', 'xxxxxxxx', 'xxx..xxx', '.....xxx', '.....xxx', '....xxxx', '...xxxx.', '..xxxx..', '.xxxx...', 'xxxx....',
+          'xxx.....', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'],
+    '3': ['.xxxxxx.', 'xxxxxxxx', 'xxx..xxx', '.....xxx', '.....xxx', '..xxxxx.', '..xxxxx.', '..xxxxxx', '.....xxx', '.....xxx',
+          'xxx..xxx', 'xxxxxxxx', 'xxxxxxxx', '.xxxxxx.'],
     '!': ['xxx'] * 9 + ['.x.', '', 'xxx', 'xxx', 'xxx'],
 }
 
@@ -72,7 +79,7 @@ def title(word, letters=None):
     return img
 
 
-def panel(board, w=184, inside=90):
+def plank(board, w=184, inside=90):
     """A tabuleta dos pontos, mais larga e mais alta. Os veios da madeira são espalhados de novo."""
     def wide(top, bottom):
         strip = board.crop((0, top, 64, bottom))
@@ -96,6 +103,11 @@ def panel(board, w=184, inside=90):
         for i in range(n):
             img.putpixel((x + i, y), PAL[c] + (255,))
             img.putpixel((w - 1 - x - i, 7 + inside + y), PAL[c] + (255,))
+    return img
+
+
+def panel(board):
+    img = plank(board)
     # Encaixe da medalha, cavado no quadro
     for y in range(34, 76):
         for x in range(18, 52):
@@ -113,6 +125,12 @@ def panel(board, w=184, inside=90):
             img.putpixel((x, y), NAVY)
             img.putpixel((x + 1, y), NAVY)
     return img
+
+
+def centred(img, w):
+    out = Image.new('RGBA', (w, img.height))
+    out.paste(img, ((w - img.width) // 2, 0))
+    return out
 
 
 def star():
@@ -133,6 +151,9 @@ def end_screen(frames):
     return {
         'end_panel': [panel(frames('board_points')[12])],
         'end_title': [title('Quac!')],
+        'pause_panel': [plank(frames('board_points')[12], 120, 36)],
+        'pause_title': [title('Pausa')],
+        'count': [centred(title(n), 10) for n in '123'],
         'label_points': [label('Pontos')],
         'label_record': [label('Recorde')],
         'label_coins': [label('Moedas')],

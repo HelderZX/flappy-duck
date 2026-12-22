@@ -169,7 +169,6 @@ def main():
     sprites['board_coins'] = coin_boards(frames('board_coins'))
     sprites['board_store_coins'] = store_coins(frames('board_store_coins'))
     sprites['text_start'] = [text('Toca para', 'começar')]
-    sprites['text_resume'] = [text('Toca para', 'continuar')]
 
     size = 1600
     sheet = Image.new('RGBA', (size, 2048))
