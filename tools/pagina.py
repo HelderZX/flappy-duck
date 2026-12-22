@@ -55,7 +55,6 @@ def build(out):
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(MADE / 'html5game', out / 'html5game', ignore=shutil.ignore_patterns('teste_*'))
-    (out / 'index.html').write_text(page, encoding='utf-8')
     # O browser guarda os ficheiros 10 minutos. O jogo já traz um número novo a cada exportação; o ficheiro
     # da extensão não, e um antigo com o jogo novo deixa-o parado. Por isso leva o resumo do conteúdo no nome.
     game = next(f for f in (out / 'html5game').glob('*.js') if not f.name.startswith('tph_'))
@@ -66,6 +65,11 @@ def build(out):
         code = code.replace(f'"{script.name}"', f'"{named}"')
         script.rename(script.with_name(named))
     game.write_text(code, encoding='utf-8')
+    # E a página pede o jogo pelo resumo do que ele é agora, não pelo número da exportação
+    mark = hashlib.md5(code.encode('utf-8')).hexdigest()[:10]
+    page, j = re.subn(r'\?cachebust=\d+', '?cachebust=' + mark, page)
+    assert j == 1, 'a página exportada mudou de formato'
+    (out / 'index.html').write_text(page, encoding='utf-8')
     for path in EXTRA:
         shutil.copy(path, out / path.name)
     shutil.copy(LOGO, out / 'logo.png')
