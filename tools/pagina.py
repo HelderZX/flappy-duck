@@ -59,6 +59,12 @@ def build(out):
     # da extensão não, e um antigo com o jogo novo deixa-o parado. Por isso leva o resumo do conteúdo no nome.
     game = next(f for f in (out / 'html5game').glob('*.js') if not f.name.startswith('tph_'))
     code = game.read_text(encoding='utf-8')
+    # O motor espera pelo passo seguinte com um temporizador, e o Chrome do telemóvel segura os temporizadores
+    # uns 100 ms sempre que um dedo pousa: o jogo parava a cada toque. A espera passa a contar-se pelos
+    # quadros do ecrã, que não são segurados, e o passo continua a 60 por segundo num ecrã mais rápido.
+    code, waits = re.subn(r'if\((\w+)>4\)\{setTimeout\(function\(\)\{if\(window\.(\w+)\)\{window\.\2\((\w+)\)\}else\s*\{\}\},\1\)\}',
+                          r'if(\1>4){var zzDue=Date.now()+\1;window.\2(function zzWait(t){if(Date.now()>=zzDue-3){\3(t)}else{window.\2(zzWait)}})}', code)
+    assert waits == 1, 'o motor exportado mudou a forma de esperar pelo passo seguinte'
     for script in sorted((out / 'html5game').glob('tph_*.js')):
         named = f'{script.stem}.{hashlib.md5(script.read_bytes()).hexdigest()[:10]}.js'
         assert code.count(f'"{script.name}"') == 1, 'o jogo exportado não carrega ' + script.name
