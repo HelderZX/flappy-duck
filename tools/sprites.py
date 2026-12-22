@@ -13,9 +13,10 @@ import re
 from PIL import Image
 
 from buttons import buttons
+from ducks import ducks
 from end_screen import end_screen
 from new_art import all_art
-from signs import signs
+from signs import coin_boards, signs, store_coins
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, 'web')
@@ -164,6 +165,9 @@ def main():
     sprites.update(all_art())
     sprites.update(end_screen(frames))
     sprites.update(signs(frames, sprites))
+    sprites.update(ducks(frames('duck02')))
+    sprites['board_coins'] = coin_boards(frames('board_coins'))
+    sprites['board_store_coins'] = store_coins(frames('board_store_coins'))
     sprites['text_start'] = [text('Toca para', 'começar')]
     sprites['text_resume'] = [text('Toca para', 'continuar')]
 
@@ -180,6 +184,9 @@ def main():
             x += img.width + 2
             row = max(row, img.height)
         atlas[name] = {'w': imgs[0].width, 'h': imgs[0].height, 'f': spots}
+    for name in sprites:  # onde começa o chapéu ou a cabeça, para o pato assentar de pernas para o ar
+        if name.startswith('duck'):
+            atlas[name]['crown'] = sprites[name][0].getbbox()[1]
     for name in ('wallpaper01', 'wallpaper02', *HOURS):
         img = sprites[name][0]
         atlas[name]['top'] = '#%02x%02x%02x' % img.getpixel((0, 0))[:3]

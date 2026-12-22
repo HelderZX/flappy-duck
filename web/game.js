@@ -7,7 +7,26 @@ const W = 216
 const H = 384
 const GAP = 64
 const EASY_GAP = 14 // folga a mais no primeiro tronco, que se perde ao longo dos sete primeiros
-const PRICES = [0, 5, 80, 125, 400, 800]
+const MAX_COINS = 9999
+// Cada pato: desenho, preço e a cor das penas que solta ao bater. A posição na lista é o que fica
+// guardado no progresso, por isso os novos entram sempre no fim; a loja é que os põe por preço.
+const DUCKS = [
+  { sprite: 'duck01', price: 0, feathers: ['#ffffff', '#c7cfdd'] },
+  { sprite: 'duck02', price: 5, feathers: ['#8a4836', '#1e6f50'] },
+  { sprite: 'duck03', price: 80, feathers: ['#ffc825', '#ffeb57'] },
+  { sprite: 'duck04', price: 125, feathers: ['#92a1b9', '#657392'] },
+  { sprite: 'duck05', price: 400, feathers: ['#ea323c', '#c42430'] },
+  { sprite: 'duck06', price: 800, feathers: ['#ffffff', '#92a1b9'] },
+  { sprite: 'duck_mandarim', price: 40, feathers: ['#ffa214', '#1e6f50', '#622461'] },
+  { sprite: 'duck_pirata', price: 200, feathers: ['#0069aa', '#ffc825', '#c7cfdd'] },
+  { sprite: 'duck_ninja', price: 300, feathers: ['#3a4466', '#ea323c'] },
+  { sprite: 'duck_feiticeiro', price: 500, feathers: ['#93388f', '#ffeb57'] },
+  { sprite: 'duck_astronauta', price: 600, feathers: ['#ffffff', '#ffa214', '#94fdff'] },
+  { sprite: 'duck_barcelos', price: 1000, feathers: ['#272727', '#ea323c', '#ffc825', '#0098dc'] },
+  { sprite: 'duck_galaxia', price: 1200, feathers: ['#ca52c9', '#94fdff', '#ffffff'] },
+  { sprite: 'duck_fenix', price: 1500, feathers: ['#ffeb57', '#ffa214', '#ea323c'] },
+]
+const SHELF = DUCKS.map((_, n) => n).sort((a, b) => DUCKS[a].price - DUCKS[b].price)
 const DUCK_X = 32
 const SKIES = ['wallpaper01', 'sky_dusk', 'sky_night', 'sky_dawn']
 const SKY_EVERY = 15 // pontos até a hora do dia mudar
@@ -35,7 +54,7 @@ let nativeInset = 0
 // ---------- Progresso guardado ----------
 
 const KEY = 'flappy-duck'
-const save = { record: 0, coins: 0, skin: 0, owned: [true, false, false, false, false, false], sound: true }
+const save = { record: 0, coins: 0, skin: 0, owned: [true], sound: true }
 
 function load() {
   try {
@@ -130,7 +149,7 @@ function newGame() {
 function openShop() {
   room = 'shop'
   scroll = 0
-  shop = { duck: save.skin, dx: 0, dir: 0, wing: -1, priceFrame: 0 }
+  shop = { place: SHELF.indexOf(save.skin), dx: 0, dir: 0, wing: -1, priceFrame: 0 }
 }
 
 function goTo(next) {
@@ -181,7 +200,7 @@ function stepShop() {
   if (shop.dir) {
     shop.dx -= shop.dir * 14.4
     if (Math.abs(shop.dx) >= 143) {
-      shop.duck = (shop.duck + shop.dir + 6) % 6
+      shop.place = (shop.place + shop.dir + SHELF.length) % SHELF.length
       shop.dx = 0
       shop.dir = 0
     }
@@ -190,7 +209,7 @@ function stepShop() {
 
 // Cada tabuleta tem um desenho por número de algarismos. Muda de uma vez com o número: nos desenhos
 // intermédios do original o número não cabe ou fica fora do centro.
-const boardFor = (n, frames) => frames[String(n).length - 1]
+const boardFor = (n, frames) => frames[Math.min(frames.length, String(n).length) - 1]
 
 function start() {
   game.wait = 0
@@ -358,7 +377,7 @@ function stepGame() {
 function earn(n, x, y, colors) {
   const g = game
   if (g.power && g.power.name === 'feather') n *= 2
-  save.coins = Math.min(999, save.coins + n)
+  save.coins = Math.min(MAX_COINS, save.coins + n)
   g.earned += n
   store()
   sounds.coin()
@@ -378,6 +397,9 @@ function hurt() {
 }
 
 const touches = (box, x, y, r) => box.r > x - r && box.l < x + r && box.b > y - r && box.t < y + r
+
+// O pato que está à frente na loja
+const shown = () => SHELF[shop.place]
 
 // Pontinhos que saltam: penas, brilhos das moedas e da coroa
 function burst(x, y, n, colors, speed, grv) {
@@ -399,7 +421,7 @@ function die() {
   g.freeze = 5
   g.flash = 6
   g.vsp = -2.5
-  burst(DUCK_X, g.y, 14, FEATHERS[save.skin], 2, 0.015)
+  burst(DUCK_X, g.y, 14, DUCKS[save.skin].feathers, 2, 0.015)
   sounds.hit()
 }
 
@@ -511,7 +533,7 @@ const BUTTONS = {
   exit: { on: () => room === 'shop', at: () => [26, top_ + 26], art: () => ['exit', 0], run: () => goTo(goHome) },
   previous: { on: () => room === 'shop', at: () => [44, top_ + 217], art: () => ['previous', 0], run: () => turn(-1) },
   next: { on: () => room === 'shop', at: () => [128, top_ + 217], art: () => ['next', 0], run: () => turn(1) },
-  buy: { on: () => room === 'shop', at: () => [44, top_ + 296], art: () => ['choose', !save.owned[shop.duck] ? 0 : shop.duck === save.skin ? 4 : 2], run: buy },
+  buy: { on: () => room === 'shop', at: () => [44, top_ + 296], art: () => ['choose', !save.owned[shown()] ? 0 : shown() === save.skin ? 4 : 2], run: buy },
   home: { on: () => room === 'game' && isOver(), at: () => [16, endTop() + 114], art: () => ['home', 0], run: () => goTo(goHome) },
   again: { on: () => room === 'game' && isOver(), at: () => [66, endTop() + 114], art: () => ['again', 0], run: newGame },
   shop: { on: () => room === 'game' && isOver(), at: () => [156, endTop() + 114], art: () => ['store', 0], run: () => goTo(openShop) },
@@ -548,14 +570,22 @@ function drawHome() {
   button('sound')
 }
 
+// Onde fica o centro do corpo em cada desenho; os patos com chapéu têm uma folha maior
+const centre = (s) => s.w === 42 ? [21, 27] : s.w === 32 ? [16, 15] : [15, 15]
+
+function duck(n, i) {
+  const s = ATLAS[DUCKS[n].sprite]
+  const [x, y] = centre(s)
+  draw(DUCKS[n].sprite, i, -x, -y)
+}
+
 function drawDuck() {
   const g = game
   ctx.save()
   const hover = g.wait > 0 ? Math.sin(frame / 8) * 2 : 0
-  const skin = 'duck0' + (save.skin + 1)
   ctx.translate(DUCK_X, top_ + g.y + hover)
   ctx.rotate(-g.angle * Math.PI / 180)
-  draw(skin, g.wing < 0 ? 0 : g.wing, ATLAS[skin].w === 32 ? -16 : -15, -15)
+  duck(save.skin, g.wing < 0 ? 0 : g.wing)
   ctx.restore()
   if (g.shield) draw('bubble', 0, DUCK_X - 21, top_ + g.y + hover - 21)
 }
@@ -611,7 +641,7 @@ function drawGame() {
   if (g.label) draw(g.label.name, 0, Math.round((W - ATLAS[g.label.name].w) / 2), safe + 60 - Math.max(0, g.label.left - 74))
   if (g.coinBoard) {
     const y = viewH - g.coinBoard.up
-    draw('board_coins', boardFor(save.coins, [0, 4, 9]), 10, y)
+    draw('board_coins', boardFor(save.coins, [0, 4, 9, 10]), 6, y)
     number('numbers2', save.coins, 30, y + 16, 1)
   }
   if (g.paused) {
@@ -636,18 +666,20 @@ function drawEnd() {
   draw('end_panel', 0, x, y)
 
   // O pato de patas para o ar em cima do quadro, com estrelas à roda
-  const skin = 'duck0' + (save.skin + 1)
-  const wide = ATLAS[skin].w === 32 ? 1 : 0
+  const { sprite } = DUCKS[save.skin]
+  const [cx, cy] = centre(ATLAS[sprite])
+  // Assenta no que tiver mais alto: a cabeça ou o chapéu
+  const hat = ATLAS[sprite].crown - (cy - 13)
   ctx.save()
-  ctx.translate(W / 2 - 16, snap(y + 4))
+  ctx.translate(W / 2 - 1, snap(y + 2 + ATLAS[sprite].crown))
   ctx.scale(1, -1)
-  draw(skin, 0, 0, 0)
+  draw(sprite, 0, -cx, 0)
   ctx.fillStyle = '#131313'
-  for (const [i, j] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) ctx.fillRect(18 + wide + i, 6 + j, 1, 1)
+  for (const [i, j] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) ctx.fillRect(3 + i, cy - 9 + j, 1, 1)
   ctx.restore()
   for (let i = 0; i < 3; i++) {
     const a = g.end / 16 + i * Math.PI * 2 / 3
-    draw('star', 0, Math.round(W / 2 - 1 + Math.cos(a) * 19), Math.round(y - 9 + Math.sin(a) * 4))
+    draw('star', 0, Math.round(W / 2 - 1 + Math.cos(a) * 19), Math.round(y - 9 + hat + Math.sin(a) * 4))
   }
 
   draw('end_title', 0, Math.round((W - ATLAS.end_title.w) / 2), y + 12)
@@ -686,15 +718,13 @@ const endTop = () => top_ + 122
 
 function drawShop() {
   background('wallpaper02')
-  const mid = shop.duck
-  for (const [i, off] of [[mid + 5, -144], [mid, 0], [mid + 1, 144]]) {
-    const n = i % 6
-    const skin = 'duck0' + (n + 1)
-    const s = ATLAS[skin]
+  const mid = shown()
+  for (const [step, off] of [[-1, -144], [0, 0], [1, 144]]) {
+    const n = SHELF[(shop.place + step + SHELF.length) % SHELF.length]
     ctx.save()
     ctx.translate(104 + off + shop.dx, top_ + 136)
     ctx.scale(2, 2)
-    draw(skin, off === 0 && shop.wing >= 0 ? shop.wing : 0, s.w === 32 ? -16 : -15, -15)
+    duck(n, off === 0 && shop.wing >= 0 ? shop.wing : 0)
     ctx.restore()
   }
   // As tábuas do original repetem-se de 18 em 18 pixels, com a junta nas linhas 6 e 7: continuam daí
@@ -702,22 +732,24 @@ function drawShop() {
   for (let y = top_ + H; y < viewH; y += 18) piece('wallpaper03', 0, 366, 216, 18, 0, y, 216, 18)
   draw('wallpaper03', 0, 0, top_)
 
-  draw('dots', mid, 78, top_ + 202)
+  // Um ponto por pato; o aceso é o que está à vista
+  SHELF.forEach((_, i) => piece('dots', i === shop.place ? 0 : 11, 0, 5, 5, 108 - SHELF.length * 4 + 1 + i * 8, top_ + 202, 5, 5))
   button('exit'); button('previous'); button('next')
 
   const owned = save.owned[mid]
   // A aba do preço só existe enquanto há preço
   if (!owned) {
-    const n = String(PRICES[mid]).length
-    draw('price_tag', n - 1, 63, top_ + 274)
-    numberEnding(PRICES[mid], 63 + 45 - Math.floor((n * 8 + 21) / 2) + n * 8 - 1, top_ + 282)
+    const { price } = DUCKS[mid]
+    const n = String(price).length
+    draw('price_tag', n - 1, 59, top_ + 274)
+    numberEnding(price, 59 + 49 - Math.floor((n * 8 + 21) / 2) + n * 8 - 1, top_ + 282)
   }
   button('buy')
 
   const digits = String(save.coins).length
   // Sem moedas que cheguem, o saldo abana
   const no = shop.short ? Math.round(Math.sin(shop.short * 1.6) * 2) : 0
-  draw('board_store_coins', digits - 1, 132, top_ + 26)
+  draw('board_store_coins', digits - 1, 124, top_ + 26)
   numberEnding(save.coins, 164 + no, top_ + 31)
 }
 
@@ -768,11 +800,11 @@ function turn(dir) {
 }
 
 function buy() {
-  const n = shop.duck
+  const n = shown()
   if (shop.dir || (save.owned[n] && save.skin === n)) return
-  if (!save.owned[n] && save.coins >= PRICES[n]) {
+  if (!save.owned[n] && save.coins >= DUCKS[n].price) {
     save.owned[n] = true
-    save.coins -= PRICES[n]
+    save.coins -= DUCKS[n].price
     sounds.buy()
   } else if (!save.owned[n]) {
     shop.short = 24

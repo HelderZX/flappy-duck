@@ -1,17 +1,12 @@
-"""Propostas de patos novos. Não entram no jogo: só geram as folhas desta pasta.
+"""Os patos com personagem, vestidos sobre a animação do pato-real.
 
-Partem da animação do pato-real, que já tem cores próprias para cabeça, corpo, asa, bico e patas.
-Uso: python3 propostas/patos.py
+O pato-real já tem cores próprias para cabeça, corpo, asa, bico e patas; cada pato troca-as e
+acrescenta o que é seu. Os chapéus acompanham a cabeça.
 """
-import json
 import math
-import re
-from pathlib import Path
 
 from PIL import Image
 
-HERE = Path(__file__).parent
-WEB = HERE.parent / 'web'
 OX, OY, SIZE = 5, 12, (42, 44)  # espaço a mais à volta, para chapéus e capacetes
 INK = '131313'
 RAMPS = {
@@ -30,13 +25,6 @@ PIX = {
     't': '5d2c28', 'T': '8a4836', 'e': 'f6ca9f',
 }
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
-
-
-def frames():
-    atlas = json.loads(re.search(r'ATLAS = (.*)', (WEB / 'sprites.js').read_text()).group(1))
-    sheet = Image.open(WEB / 'sprites.png').convert('RGBA')
-    s = atlas['duck02']
-    return [sheet.crop((x, y, x + s['w'], y + s['h'])) for x, y in s['f']]
 
 
 class Duck:
@@ -229,25 +217,17 @@ def galaxia(d):
             d.put(x, y, ['ca52c9', 'c', 'w', '9a3fc0'][k % 4])
 
 
-SKINS = [('Mandarim', mandarim), ('Pirata', pirata), ('Ninja', ninja), ('Astronauta', astronauta),
-         ('Feiticeiro', feiticeiro), ('Barcelos', barcelos), ('Fénix', fenix), ('Galáxia', galaxia)]
+SKINS = [('mandarim', mandarim), ('pirata', pirata), ('ninja', ninja), ('astronauta', astronauta),
+         ('feiticeiro', feiticeiro), ('barcelos', barcelos), ('fenix', fenix), ('galaxia', galaxia)]
 
 
-def make():
+def ducks(mallard):
+    """Cada pato novo, com os dez quadros da animação."""
     out = {}
     for name, dress in SKINS:
-        out[name] = []
-        for i, src in enumerate(frames()):
+        out['duck_' + name] = []
+        for i, src in enumerate(mallard):
             d = Duck(src, i)
             dress(d)
-            out[name].append(d.img)
+            out['duck_' + name].append(d.img)
     return out
-
-
-if __name__ == '__main__':
-    ducks = make()
-    sheet = Image.new('RGBA', (SIZE[0] * 10, SIZE[1] * len(ducks)))
-    for j, row in enumerate(ducks.values()):
-        for i, img in enumerate(row):
-            sheet.paste(img, (i * SIZE[0], j * SIZE[1]))
-    sheet.save(HERE / 'patos.png')
