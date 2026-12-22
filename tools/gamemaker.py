@@ -224,6 +224,32 @@ def options():
                    option_windows_description_info='Flappy Duck', option_windows_company_info='HelderZX',
                    option_windows_resize_window=True, option_windows_interpolate_pixels=False, option_windows_vsync=True)
     path.write_text(dump(windows), encoding='utf-8')
+    # Android: a mesma identidade da app que já existe, sempre ao alto, com o ícone do jogo
+    path = ROOT / 'options/android/options_android.yy'
+    android = load(path)
+    android.update(
+        option_android_display_name='Flappy Duck', option_android_version='1.10.0.11',
+        option_android_package_domain='com', option_android_package_company='helderzx', option_android_package_product='flappyduck',
+        option_android_orient_portrait=True, option_android_orient_portrait_flipped=False,
+        option_android_orient_landscape=False, option_android_orient_landscape_flipped=False,
+        option_android_arch_arm64=True, option_android_arch_armv7=True, option_android_arch_x86_64=True,
+        option_android_interpolate_pixels=False, option_android_scale=0, option_android_gamepad_support=False,
+        option_android_permission_bluetooth=False, option_android_permission_internet=False,
+        option_android_splashscreen_background_colour=0xFF38260A, option_android_tv_isgame=False,
+        option_android_icon_adaptive_generate=False)
+    path.write_text(dump(android), encoding='utf-8')
+    icon = Image.open(ROOT / 'web/icon-512.png').convert('RGBA')
+    sizes = {'ldpi': 36, 'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+    for kind, factor in (('icons', 1), ('icons_adaptive', 2.25), ('icons_adaptivebg', 2.25)):
+        (path.parent / kind).mkdir(exist_ok=True)
+        for name, size in sizes.items():
+            side = round(size * factor)
+            # O ícone adaptável é cortado em círculo pelo telemóvel; o pato cabe na zona que fica
+            if kind == 'icons_adaptivebg':
+                image = Image.new('RGBA', (side, side), (0, 107, 172, 255))
+            else:
+                image = icon.resize((side, side), Image.LANCZOS)
+            image.save(path.parent / kind / f'{name}.png')
 
 
 def project(made_sprites, made_objects, made_scripts, rooms):
