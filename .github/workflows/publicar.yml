@@ -1,0 +1,31 @@
+# Publica a pasta web em flappy-duck.helderzx.com sempre que ela muda no ramo principal.
+name: Publicar o jogo
+
+on:
+  push:
+    branches: [master]
+    paths: ['web/**', '.github/workflows/publicar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4
