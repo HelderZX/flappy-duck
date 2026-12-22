@@ -10,6 +10,13 @@ const PRICES = [0, 5, 80, 125, 400, 800]
 const DUCK_X = 32
 const SKIES = ['wallpaper01', 'sky_dusk', 'sky_night', 'sky_dawn']
 const SKY_EVERY = 15 // pontos até a hora do dia mudar
+const CROW_FROM = 10 // pontos a partir dos quais aparecem corvos
+const POWERS = { // o que se apanha, e quantos passos dura
+  bubble_small: 0, // aguenta um choque
+  magnet: 480, // puxa as moedas
+  hourglass: 420, // abranda tudo menos o pato
+  feather: 480, // cada moeda vale duas
+}
 const SWAY_FROM = 25 // pontos a partir dos quais há troncos que se mexem
 const FEATHERS = [['#ffffff', '#c7cfdd'], ['#8a4836', '#1e6f50'], ['#ffc825', '#ffeb57'], ['#92a1b9', '#657392'], ['#ea323c', '#c42430'], ['#ffffff', '#92a1b9']]
 
@@ -73,6 +80,9 @@ const sounds = {
   coin: () => { tone(988, 988, 0.07, 'square', 0.05); tone(1319, 1319, 0.2, 'square', 0.05, 0.07) },
   hit: () => { tone(200, 45, 0.28, 'sawtooth', 0.2); tone(90, 40, 0.3, 'square', 0.12) },
   buy: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.12, 'square', 0.045, i * 0.08)),
+  power: () => [659, 880, 1175].forEach((f, i) => tone(f, f * 1.02, 0.1, 'triangle', 0.13, i * 0.06)),
+  pop: () => tone(900, 180, 0.12, 'triangle', 0.2),
+  caw: () => { tone(620, 380, 0.12, 'sawtooth', 0.05); tone(580, 340, 0.14, 'sawtooth', 0.05, 0.16) },
   tap: () => tone(440, 520, 0.05, 'triangle', 0.1),
   no: () => tone(170, 130, 0.14, 'square', 0.05),
 }
@@ -98,6 +108,7 @@ function newGame() {
     y: 200, vsp: 0, grv: 0, angle: 0, wing: -1, sinceFlap: 10, wait: 60,
     playing: false, dead: false, deadFor: 0, paused: false,
     vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: randomY(false),
+    items: [], crows: [], power: null, shield: false, safe: 0, slow: 1,
     freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
     boardFrame: 0, coinBoard: null, shake: null, oldRecord: save.record, drop: -60,
   }
@@ -157,6 +168,9 @@ function stepShop() {
   }
 }
 
+// As tabuletas alargam até ao quadro certo; só nesse o número fica centrado
+const grow = (now, end) => now < end ? Math.min(end, now + 0.75) : Math.max(end, now - 0.75)
+
 function start() {
   game.wait = 0
   game.grv = 0.2
@@ -194,22 +208,37 @@ function stepGame() {
   if (g.wing >= 0 && (g.wing += 1 / 3) > 9) g.wing = -1
 
   if (g.playing) {
-    if (g.points > 1) g.vel = 2 + g.points / 20
-    if (++g.counter >= 90) {
+    if (g.power && --g.power.left <= 0) g.power = null
+    if (g.safe > 0) g.safe--
+    g.slow = lerp(g.slow, g.power && g.power.name === 'hourglass' ? 0.6 : 1, 0.08)
+    const full = g.points > 1 ? 2 + g.points / 20 : 2
+    g.vel = full * g.slow
+    if ((g.counter += g.slow) >= 90) {
       g.counter = 0
       const y = g.nextY
       const sway = g.nextSway || 0
       const x = W + 48
       const crown = g.points + 1 === save.record
-      g.trunks.push({ x, y, base: y, sway, t: Math.random() * 6, crown, scored: false })
+      g.trunks.push({ x, y, base: y, sway, t: Math.random() * 6, crown, scored: false, nest: 0 })
       g.nextSway = g.points >= SWAY_FROM && Math.random() < 0.3 ? 12 : 0
       g.nextY = randomY(g.nextSway > 0)
       // Uma moeda na abertura, ou uma fila que mostra o caminho até à abertura seguinte
-      if (!crown && !sway && Math.random() > 0.8) g.coins.push({ x, y: y + 278, f: 0 })
-      if (Math.random() < 0.3) {
+      const extra = Math.random()
+      if (!crown && !sway && extra > 0.8) g.coins.push({ x, y: y + 278, f: 0 })
+      else if (extra < 0.14) g.trunks[g.trunks.length - 1].nest = 1
+      // Entre este tronco e o seguinte: um corvo, um poder ou moedas, nunca juntos
+      const between = Math.random()
+      const half = { x: x + 45 * full, y: (y + g.nextY) / 2 + 278 }
+      if (between < 0.16 && g.points >= CROW_FROM) {
+        const side = half.y > 250 ? -1 : half.y < 130 ? 1 : Math.random() < 0.5 ? -1 : 1
+        g.crows.push({ x: half.x, base: half.y + side * 52, y: half.y + side * 52, t: Math.random() * 6, heard: false })
+      } else if (between < 0.3 && g.points >= 3) {
+        const names = Object.keys(POWERS).filter((n) => n !== 'bubble_small' || !g.shield)
+        g.items.push({ ...half, base: half.y, name: names[Math.floor(Math.random() * names.length)] })
+      } else if (between < 0.6) {
         for (const k of [0.3, 0.5, 0.7]) {
           const ease = k * k * (3 - 2 * k)
-          g.coins.push({ x: x + 90 * g.vel * k, y: lerp(y, g.nextY, ease) + 278, f: 0 })
+          g.coins.push({ x: x + 90 * full * k, y: lerp(y, g.nextY, ease) + 278, f: 0 })
         }
       }
     }
@@ -221,12 +250,12 @@ function stepGame() {
   const box = { l: DUCK_X - 9, r: DUCK_X + 10, t: g.y - 8, b: g.y + 10 }
   for (const t of g.trunks) {
     t.x -= g.vel
-    if (t.sway && !g.dead) t.y = t.base + Math.sin((t.t += 0.03)) * t.sway
+    if (t.sway && !g.dead) t.y = t.base + Math.sin((t.t += 0.03 * g.slow)) * t.sway
     const gapTop = t.y + 246
     const mid = gapTop + GAP / 2
     if (g.dead) continue
     if (box.r > t.x - 13 && box.l < t.x + 12 && (box.t < gapTop - 1 || box.b > gapTop + GAP)) {
-      die()
+      if (!g.safe) hurt()
       continue
     }
     if (!t.scored && box.r >= t.x + 24) {
@@ -235,6 +264,10 @@ function stepGame() {
       g.bump = 8
       sounds.point()
     }
+    if (t.nest === 1 && touches({ ...box, t: box.t - 4 }, t.x, gapTop + GAP - 8, 7)) {
+      t.nest = 2
+      earn(3, t.x, gapTop + GAP - 8, ['#f6ca9f', '#f9e6cf', '#ffffff'])
+    }
     if (t.crown && touches(box, t.x, mid, 9)) {
       t.crown = false
       burst(t.x, mid, 10, ['#ffc825', '#ffeb57', '#ea323c'], 1.6, 0.05)
@@ -242,30 +275,74 @@ function stepGame() {
   }
   for (const c of g.coins) {
     c.x -= g.vel
+    if (!g.dead && c.f === 0 && g.power && g.power.name === 'magnet') {
+      const dx = DUCK_X - c.x
+      const dy = g.y - c.y
+      const d = Math.hypot(dx, dy)
+      if (d < 110 && d > 1) { c.x += dx / d * 4.5; c.y += dy / d * 4.5 }
+    }
     if (c.f > 0) c.f += 0.4
     else if (!g.dead && touches(box, c.x, c.y, 13)) {
       c.f = 0.4
-      save.coins = Math.min(999, save.coins + 1)
-      store()
-      sounds.coin()
-      burst(c.x, c.y, 6, ['#ffc825', '#ffeb57', '#ffffff'], 1.3, 0.03)
-      g.coinBoard = { up: g.coinBoard ? g.coinBoard.up : 0, wait: 60, frame: g.coinBoard ? g.coinBoard.frame : 0 }
+      earn(1, c.x, c.y, ['#ffc825', '#ffeb57', '#ffffff'])
     }
   }
   g.coins = g.coins.filter((c) => c.x > -20 && c.f <= 8)
+
+  for (const i of g.items) {
+    i.x -= g.vel
+    i.y = i.base + Math.sin(frame / 14) * 4
+    if (g.dead || !touches(box, i.x, i.y, 11)) continue
+    i.taken = true
+    if (i.name === 'bubble_small') g.shield = true
+    else g.power = { name: i.name, left: POWERS[i.name], total: POWERS[i.name] }
+    sounds.power()
+    burst(i.x, i.y, 10, ['#ffffff', '#94fdff', '#ffeb57'], 1.6, 0.03)
+  }
+  g.items = g.items.filter((i) => i.x > -20 && !i.taken)
+
+  for (const c of g.crows) {
+    c.x -= g.vel + (g.dead ? 1.5 : 0.35 * g.slow)
+    c.t += 0.16 * g.slow
+    c.y = c.base + Math.sin(c.t / 3) * 7
+    if (!c.heard && c.x < W) { c.heard = true; sounds.caw() }
+    if (!g.dead && !g.safe && box.r > c.x - 13 && box.l < c.x + 11 && box.b > c.y - 5 && box.t < c.y + 7) hurt()
+  }
+  g.crows = g.crows.filter((c) => c.x > -30)
   g.trunks = g.trunks.filter((t) => t.x > -48)
 
   // Tabuletas
-  g.boardFrame = lerp(g.boardFrame, g.points >= 100 ? 12 : g.points >= 10 ? 6 : 0, 0.2)
+  g.boardFrame = grow(g.boardFrame, g.points >= 100 ? 12 : g.points >= 10 ? 6 : 0)
   const c = g.coinBoard
   if (c) {
-    c.frame = lerp(c.frame, save.coins >= 100 ? 9 : save.coins >= 10 ? 4 : 0, 0.2)
+    c.frame = grow(c.frame, save.coins >= 100 ? 9 : save.coins >= 10 ? 4 : 0)
     if (c.wait > 0) { c.up = Math.min(48, c.up + 3); if (c.up === 48) c.wait-- } else if ((c.up -= 3) <= 0) g.coinBoard = null
   }
   if (g.dead && ++g.deadFor > 25) g.drop = Math.min(0, g.drop + 3)
 
   const s = g.shake
   if (s && --s.time <= 0 && (s.size -= 0.2) <= 0) g.shake = null
+}
+
+// Moedas ganhas, a dobrar com a pena dourada
+function earn(n, x, y, colors) {
+  const g = game
+  if (g.power && g.power.name === 'feather') n *= 2
+  save.coins = Math.min(999, save.coins + n)
+  store()
+  sounds.coin()
+  burst(x, y, 6 * Math.min(n, 3), colors, 1.3, 0.03)
+  g.coinBoard = { up: g.coinBoard ? g.coinBoard.up : 0, wait: 60, frame: g.coinBoard ? g.coinBoard.frame : 0 }
+}
+
+// Um choque: a bolha rebenta e dá um segundo para sair dali; sem ela, acaba a partida
+function hurt() {
+  const g = game
+  if (!g.shield) return die()
+  g.shield = false
+  g.safe = 60
+  sounds.pop()
+  burst(DUCK_X, g.y, 16, ['#ffffff', '#94fdff', '#c7cfdd'], 2.2, 0.03)
 }
 
 const touches = (box, x, y, r) => box.r > x - r && box.l < x + r && box.b > y - r && box.t < y + r
@@ -367,6 +444,22 @@ function pointsBoard() {
   number('numbers', g.points, 40, safe + 16 - (g.bump > 4 ? 2 : g.bump > 0 ? 1 : 0), 3)
 }
 
+// Tabuleta à direita com o poder em uso e o tempo que lhe resta
+function powerBoard() {
+  const p = game.power
+  if (!p || game.dead) return
+  const x = 151
+  if (p.left < 90 && frame % 16 < 6) return
+  if (safe) piece('board_points', 0, 0, 64, 4, x, 0, 64, safe)
+  draw('board_points', 0, x, safe)
+  const s = ATLAS[p.name]
+  draw(p.name, 0, x + 33 - Math.ceil(s.w / 2), safe + 23 - Math.floor(s.h / 2))
+  ctx.fillStyle = '#131313'
+  ctx.fillRect(x + 20, safe + 42, 26, 5)
+  ctx.fillStyle = '#ffc825'
+  ctx.fillRect(x + 21, safe + 43, Math.ceil(24 * p.left / p.total), 3)
+}
+
 function blink(name, y) {
   ctx.globalAlpha = Math.abs(((frame % 100) / 50) - 1)
   draw(name, 0, Math.round((W - ATLAS[name].w) / 2), y)
@@ -397,6 +490,7 @@ function hits(name, p) {
 function drawHome() {
   background('wallpaper01')
   trunkUp(192, -176); trunkUp(24, -160); trunkDown(192, 288); trunkDown(24, 320)
+  draw('nest', 0, 10, top_ + 320 - 13)
   recordBoard(safe)
   draw('logo', 0, 48, top_ + logo.y)
   blink('text_start', top_ + 290)
@@ -413,6 +507,7 @@ function drawDuck() {
   ctx.rotate(-g.angle * Math.PI / 180)
   draw(skin, g.wing < 0 ? 0 : g.wing, ATLAS[skin].w === 32 ? -16 : -15, -15)
   ctx.restore()
+  if (g.shield) draw('bubble', 0, DUCK_X - 21, top_ + g.y + hover - 21)
 }
 
 function drawGame() {
@@ -426,15 +521,21 @@ function drawGame() {
     ctx.globalAlpha = 1
   }
 
-  if (!g.dead) drawDuck()
+  if (!g.dead && !(g.safe && frame % 8 < 4)) drawDuck()
   for (const t of g.trunks) {
     trunkUp(t.x, t.y)
     trunkDown(t.x, t.y + 246 + GAP)
     const mid = top_ + t.y + 246 + 32
+    if (t.nest) draw('nest', t.nest - 1, t.x - 14, top_ + t.y + 246 + GAP - 13)
     if (t.crown) draw('new_record', 0, t.x - 9, mid - 7)
   }
   if (g.dead) drawDuck() // cai à frente do tronco
   for (const c of g.coins) draw('coin', c.f, c.x - 13, top_ + c.y - 13)
+  for (const i of g.items) {
+    const s = ATLAS[i.name]
+    draw(i.name, 0, i.x - s.w / 2, top_ + i.y - s.h / 2)
+  }
+  for (const c of g.crows) draw('crow', [0, 1, 2, 1][Math.floor(c.t) % 4], c.x - 21, top_ + c.y - 22)
   for (const b of g.bits) {
     ctx.fillStyle = b.color
     ctx.fillRect(Math.floor(b.x), top_ + Math.floor(b.y), b.wide, b.wide > 1 ? 2 : 1)
@@ -448,6 +549,7 @@ function drawGame() {
   const over = g.dead && g.drop > -60
   if (over) recordBoard(safe + g.drop)
   pointsBoard()
+  powerBoard()
   if (over && g.points > g.oldRecord) draw('new_record', 0, 99, safe + g.drop + 50)
   if (g.coinBoard) {
     const y = viewH - g.coinBoard.up

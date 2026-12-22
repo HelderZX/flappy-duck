@@ -12,6 +12,8 @@ import re
 
 from PIL import Image
 
+from new_art import all_art
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, 'web')
 RES = os.path.join(ROOT, 'android/app/src/main/res')
@@ -170,6 +172,7 @@ def main():
     for name in HOURS:
         sprites[name] = [hour(sky, name)]
     sprites['button_sound'] = sound_buttons()
+    sprites.update(all_art())
     sprites['text_start'] = [text('Toca para', 'começar')]
     sprites['text_again'] = [text('Toca para', 'recomeçar')]
     sprites['text_resume'] = [text('Toca para', 'continuar')]
