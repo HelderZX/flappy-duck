@@ -66,3 +66,10 @@ function fd_browser_ratio() {
 function fd_browser_touch() {
 	return window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? 1 : 0;
 }
+
+// O jogo já corre: tira a página de espera que o cobria
+function fd_browser_started() {
+	var wait = document.getElementById("espera");
+	if (wait) wait.parentNode.removeChild(wait);
+	return 1;
+}

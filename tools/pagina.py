@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MADE = ROOT / 'build/html5'
 EXTRA = [ROOT / 'pagina/manifest.webmanifest', ROOT / 'pagina/privacidade.html',
          ROOT / 'referencia/icon-192.png', ROOT / 'referencia/icon-512.png']
+LOGO = sorted((ROOT / 'sprites/spr_logo').glob('*.png'))[0]
 
 HEAD = """        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
         <meta name="theme-color" content="#0a2638" />
@@ -29,6 +30,17 @@ STYLE = """            html, body { height: 100%; overflow: hidden; background: 
             canvas { position: fixed; left: 0; top: 0; width: 100% !important; height: 100% !important;
                 user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
                 -webkit-tap-highlight-color: transparent; }
+            /* Enquanto o jogo carrega: o logótipo e uma barra, por cima da barra do GameMaker */
+            #espera { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+                justify-content: center; gap: 28px; background: #0a2638; }
+            #espera img { width: min(66vw, 420px, 60vh); image-rendering: pixelated; }
+            #espera div { width: 132px; height: 12px; box-sizing: border-box; border: 3px solid #131313; background: #131313; overflow: hidden; }
+            #espera div::after { content: ""; display: block; width: 36px; height: 100%; background: #ffc825;
+                animation: espera 1.1s steps(11) infinite; }
+            @keyframes espera { from { transform: translateX(-36px); } to { transform: translateX(132px); } }
+"""
+
+WAIT = """        <div id="espera"><img src="logo.png" alt="Flappy Duck" /><div></div></div>
 """
 
 
@@ -37,13 +49,15 @@ def build(out):
     page = page.replace('<html lang="en">', '<html lang="pt">')
     page, n = re.subn(r' *<meta name ?="viewport"[^>]*/>\n', HEAD, page)
     page, m = re.subn(r'( *)/\* Custom Runner Styles \*/', STYLE + r'\1/* Custom Runner Styles */', page)
-    assert n == 1 and m == 1, 'a página exportada mudou de formato'
+    page, k = re.subn(r'(<body[^>]*>\n)', lambda found: found.group(1) + WAIT, page)
+    assert n == 1 and m == 1 and k == 1, 'a página exportada mudou de formato'
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(MADE / 'html5game', out / 'html5game', ignore=shutil.ignore_patterns('teste_*'))
     (out / 'index.html').write_text(page, encoding='utf-8')
     for path in EXTRA:
         shutil.copy(path, out / path.name)
+    shutil.copy(LOGO, out / 'logo.png')
     size = sum(f.stat().st_size for f in out.rglob('*') if f.is_file())
     print(f'{out}: {sum(1 for f in out.rglob("*") if f.is_file())} ficheiros, {size // 1024} KB')
 

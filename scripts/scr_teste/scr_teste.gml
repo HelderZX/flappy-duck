@@ -79,6 +79,10 @@ function fd_test_step() {
 		fd_test_play();
 		if (G.points == 4 && !G.paused && !G.dead && global.t_step < 50000) {
 			fd_test_shot("jogo");
+			// A tabuleta de cada poder em uso, a meio do tempo
+			var powers = ["magnet", "hourglass", "feather"];
+			for (var k = 0; k < 3; k++) { G.boost = { name: powers[k], left: 200, total: 400 }; fd_test_shot("poder_" + powers[k]); }
+			G.boost = undefined;
 			fd_pause();
 			fd_test_shot("pausa");
 			fd_resume();
