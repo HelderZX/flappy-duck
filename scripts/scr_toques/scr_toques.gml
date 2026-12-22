@@ -79,44 +79,80 @@ function fd_press() {
 	fd_flap();
 }
 
-function fd_input() {
-	var px = (device_mouse_x_to_gui(0) - global.ox) / global.css;
-	var py = (device_mouse_y_to_gui(0) - global.oy) / global.css;
+// O dedo (ou o rato) a pousar, a mexer-se e a levantar. px e py em pixels do jogo.
+function fd_pointer_down(px, py) {
+	if (is_struct(global.down) || is_struct(global.pending)) return;
 	var moving = is_struct(global.transition);
-
-	if (device_mouse_check_button_pressed(0, mb_left) && !is_struct(global.down) && !is_struct(global.pending)) {
-		global.down = { x: px, y: py, name: moving ? "" : fd_button_under(px, py), home: global.screen == "home" && !moving };
-		global.held = global.down.name;
-		if (global.held == "") fd_press();
-		else {
-			fd_sound("tap");
-			// A pausa é logo ao tocar: esperar pelo botão a afundar custava a partida
-			if (global.held == "pause") {
-				global.held = "";
-				global.down.name = "";
-				fd_pause();
-			}
+	global.down = { x: px, y: py, name: moving ? "" : fd_button_under(px, py), home: global.screen == "home" && !moving };
+	global.held = global.down.name;
+	if (global.held == "") fd_press();
+	else {
+		fd_sound("tap");
+		// A pausa é logo ao tocar: esperar pelo botão a afundar custava a partida
+		if (global.held == "pause") {
+			global.held = "";
+			global.down.name = "";
+			fd_pause();
 		}
 	}
+}
+
+function fd_pointer_move(px, py) {
 	var from = global.down;
-	if (is_struct(from)) {
-		// Sair de cima do botão desiste dele; voltar retoma
-		if (from.name != "") global.held = fd_button_under(px, py) == from.name ? from.name : "";
-		if (!device_mouse_check_button(0, mb_left)) {
-			var name = global.held;
-			global.down = undefined;
-			global.held = "";
-			if (!is_struct(global.transition)) {
-				if (global.screen == "shop" && abs(px - from.x) > 24 && name == "") fd_turn(px < from.x ? 1 : -1);
-				else if (name != "") global.pending = { name: name, left: 6 };
-				else if (from.home && from.name == "" && global.screen == "home") fd_new_game();
-			}
+	// Sair de cima do botão desiste dele; voltar retoma
+	if (is_struct(from) && from.name != "") global.held = fd_button_under(px, py) == from.name ? from.name : "";
+}
+
+function fd_pointer_up(px, py) {
+	var from = global.down;
+	if (!is_struct(from)) return;
+	fd_pointer_move(px, py);
+	var name = global.held;
+	global.down = undefined;
+	global.held = "";
+	if (!is_struct(global.transition)) {
+		if (global.screen == "shop" && abs(px - from.x) > 24 && name == "") fd_turn(px < from.x ? 1 : -1);
+		else if (name != "") global.pending = { name: name, left: 6 };
+		else if (from.home && from.name == "" && global.screen == "home") fd_new_game();
+	}
+}
+
+// No browser os toques chegam um a um, pela ordem em que aconteceram, em pixels da página: assim
+// nenhum se perde, mesmo que comece e acabe entre dois passos do jogo
+function fd_pointer_events() {
+	var k = fd_ratio();
+	while (fd_browser_next() == 1) {
+		var d = fd_browser_event(1);
+		var px = (fd_browser_event(2) * k - global.ox) / global.css;
+		var py = (fd_browser_event(3) * k - global.oy) / global.css;
+		switch (fd_browser_event(0)) {
+			case 0:
+				// Um segundo dedo, com o primeiro ainda pousado, só bate as asas
+				if (is_struct(global.down)) fd_press();
+				else { global.finger = d; fd_pointer_down(px, py); }
+				break;
+			case 1: if (d == global.finger) fd_pointer_move(px, py); break;
+			case 2: if (d == global.finger) { global.finger = -1; fd_pointer_up(px, py); } break;
+		}
+	}
+}
+
+function fd_input() {
+	var moving = is_struct(global.transition);
+	if (global.browser) fd_pointer_events();
+	else {
+		var px = (device_mouse_x_to_gui(0) - global.ox) / global.css;
+		var py = (device_mouse_y_to_gui(0) - global.oy) / global.css;
+		if (device_mouse_check_button_pressed(0, mb_left)) fd_pointer_down(px, py);
+		if (is_struct(global.down)) {
+			if (device_mouse_check_button(0, mb_left)) fd_pointer_move(px, py);
+			else fd_pointer_up(px, py);
 		}
 	}
 
 	if (keyboard_check_pressed(vk_escape)) fd_back();
 	// Botão "voltar" do telemóvel: no início, sai do jogo
-	else if (keyboard_check_pressed(vk_backspace)) { if (!fd_back()) game_end(); }
+	else if (keyboard_check_pressed(vk_backspace)) { if (!fd_back() && !global.browser) game_end(); }
 	else if (keyboard_check_pressed(ord("P")) && global.screen == "game" && !G.dead && !moving) {
 		if (G.paused) fd_resume(); else fd_pause();
 	}
@@ -131,14 +167,16 @@ function fd_input() {
 	else if (global.screen == "shop" && !moving && keyboard_check_pressed(vk_right)) fd_turn(1);
 
 	// Sair da aplicação a meio de uma partida deixa-a em pausa
-	if (global.test == "" && (os_is_paused() || !window_has_focus()) && global.screen == "game" && !G.dead && !G.paused) fd_pause();
+	var away = global.browser ? fd_browser_left() == 1 : !window_has_focus();
+	if (global.test == "" && (os_is_paused() || away) && global.screen == "game" && !G.dead && !G.paused) fd_pause();
 }
 
 // Em ecrãs mais altos do que 216 × 384 mostra-se mais céu e mais chão, até 500 de altura
 function fd_resize() {
-	var w = window_get_width();
-	var h = window_get_height();
+	var w = fd_screen_w();
+	var h = fd_screen_h();
 	if (w <= 0 || h <= 0) return;
+	if (global.browser) window_set_size(w, h); // no browser, o jogo ocupa a página toda
 	global.win_w = w;
 	global.win_h = h;
 	VIEW_H = clamp(ceil(W * h / w), H, 500);

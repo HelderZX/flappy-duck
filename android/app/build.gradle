@@ -41,6 +41,6 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    // O jogo é a pasta web/, sem cópias
-    sourceSets.main.assets.srcDirs = ['../../web']
+    // O jogo é a pasta referencia/, sem cópias
+    sourceSets.main.assets.srcDirs = ['../../referencia']
 }

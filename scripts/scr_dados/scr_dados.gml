@@ -96,12 +96,14 @@ function fd_init() {
 	global.safe = 0;
 	global.sx = 0; // desvio do abanão
 	global.sy = 0;
-	global.test = environment_get_variable("FD_TEST");
+	global.browser = os_browser != browser_not_a_browser;
+	global.finger = -1; // no browser, o dedo que está a carregar
+	fd_test_find();
 	global.lcg = global.test != "" ? 12345 : 0;
 	fd_art_init();
 
 	fd_load();
-	fd_sounds_init();
+	global.snd_ready = false;
 	fd_resize();
 }
 
@@ -134,4 +136,18 @@ function fd_owned(n) {
 // O pato que está à frente na loja
 function fd_shown() {
 	return global.shelf[SHOP.place];
+}
+
+// Quantos pixels do ecrã tem cada pixel da página do browser (fora do browser, 1)
+function fd_ratio() {
+	return global.browser ? max(1, fd_browser_ratio()) : 1;
+}
+
+// O tamanho do sítio onde o jogo se desenha: a janela, ou a página no browser, em pixels do ecrã
+function fd_screen_w() {
+	return global.browser ? floor(browser_width * fd_ratio()) : window_get_width();
+}
+
+function fd_screen_h() {
+	return global.browser ? floor(browser_height * fd_ratio()) : window_get_height();
 }

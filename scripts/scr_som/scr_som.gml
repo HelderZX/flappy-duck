@@ -70,5 +70,5 @@ function fd_sound_add(name, notes) {
 }
 
 function fd_sound(name) {
-	if (SV.sound && global.lcg == 0) audio_play_sound(global.snd[$ name], 1, false);
+	if (SV.sound && global.lcg == 0 && global.snd_ready) audio_play_sound(global.snd[$ name], 1, false);
 }

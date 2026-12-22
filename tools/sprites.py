@@ -2,7 +2,7 @@
 
     python3 tools/sprites.py
 
-Escreve web/sprites.png, web/sprites.js, web/icon-*.png e os ícones da app Android.
+Escreve referencia/sprites.png, referencia/sprites.js, referencia/icon-*.png e os ícones da app Android.
 """
 import glob
 import json
@@ -19,7 +19,7 @@ from new_art import all_art
 from signs import coin_boards, signs, store_coins
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WEB = os.path.join(ROOT, 'web')
+WEB = os.path.join(ROOT, 'referencia')
 RES = os.path.join(ROOT, 'android/app/src/main/res')
 
 NAMES = ['wallpaper01', 'wallpaper02', 'wallpaper03', 'transition', 'trunk_up', 'trunk_down',

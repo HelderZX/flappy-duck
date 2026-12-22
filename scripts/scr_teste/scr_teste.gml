@@ -3,12 +3,24 @@
 //   FD_TEST=fotos         imagens de cada ecrã
 //   FD_TEST=fotos,alto    o mesmo, num ecrã comprido de telemóvel
 //   FD_TEST=maratona      300 partidas seguidas sem desenhar, à procura de erros
+// No browser não há variáveis de ambiente nem pasta de dados: o modo vem de um ficheiro teste_modo.txt
+// posto ao lado do jogo só para os testes, e as imagens saem pela consola, para o tools/browser.js as guardar.
+
+function fd_test_find() {
+	global.test = "";
+	if (!global.browser) global.test = environment_get_variable("FD_TEST");
+	else if (file_exists("teste_modo.txt")) {
+		var file = file_text_open_read("teste_modo.txt");
+		global.test = string_trim(file_text_read_string(file));
+		file_text_close(file);
+	}
+}
 
 function fd_test_start() {
 	global.t_step = 0;
 	global.t_log = "";
 	var tall = string_pos("alto", global.test) > 0;
-	window_set_size(tall ? 360 : 432, tall ? 800 : 768);
+	if (!global.browser) window_set_size(tall ? 360 : 432, tall ? 800 : 768);
 	if (string_pos("maratona", global.test) > 0) fd_test_marathon();
 }
 
@@ -25,7 +37,14 @@ function fd_test_play() {
 
 function fd_test_shot(name) {
 	fd_paint();
-	surface_save(global.surf, "teste_" + name + ".png");
+	if (global.browser) {
+		var w = surface_get_width(global.surf);
+		var h = surface_get_height(global.surf);
+		var data = buffer_create(w * h * 4, buffer_fixed, 1);
+		buffer_get_surface(data, global.surf, 0);
+		show_debug_message("FD_FOTO " + name + " " + string(w) + " " + string(h) + " " + buffer_base64_encode(data, 0, w * h * 4));
+		buffer_delete(data);
+	} else surface_save(global.surf, "teste_" + name + ".png");
 	global.t_log += name + " pontos=" + string(G == undefined ? 0 : G.points) + " moedas=" + string(SV.coins) + "\n";
 }
 

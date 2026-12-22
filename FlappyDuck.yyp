@@ -1,131 +1,694 @@
 {
-  "$GMProject":"v1",
-  "%Name":"FlappyDuck",
-  "AudioGroups":[
-    {"$GMAudioGroup":"v1","%Name":"audiogroup_default","exportDir":"","name":"audiogroup_default","resourceType":"GMAudioGroup","resourceVersion":"2.0","targets":-1,},
+  "$GMProject": "v1",
+  "%Name": "FlappyDuck",
+  "AudioGroups": [
+    {
+      "$GMAudioGroup": "v1",
+      "%Name": "audiogroup_default",
+      "exportDir": "",
+      "name": "audiogroup_default",
+      "resourceType": "GMAudioGroup",
+      "resourceVersion": "2.0",
+      "targets": -1,
+    },
   ],
-  "configs":{
-    "children":[],
-    "name":"Default",
+  "configs": {
+    "children": [],
+    "name": "Default",
   },
-  "defaultScriptType":1,
-  "Folders":[
-    {"$GMFolder":"","%Name":"Animation Curves","folderPath":"folders/Animation Curves.yy","name":"Animation Curves","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Extensions","folderPath":"folders/Extensions.yy","name":"Extensions","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Fonts","folderPath":"folders/Fonts.yy","name":"Fonts","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Notes","folderPath":"folders/Notes.yy","name":"Notes","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Objects","folderPath":"folders/Objects.yy","name":"Objects","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Paths","folderPath":"folders/Paths.yy","name":"Paths","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Rooms","folderPath":"folders/Rooms.yy","name":"Rooms","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Scripts","folderPath":"folders/Scripts.yy","name":"Scripts","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Sequences","folderPath":"folders/Sequences.yy","name":"Sequences","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Shaders","folderPath":"folders/Shaders.yy","name":"Shaders","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Sounds","folderPath":"folders/Sounds.yy","name":"Sounds","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Sprites","folderPath":"folders/Sprites.yy","name":"Sprites","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"botoes","folderPath":"folders/Sprites/botoes.yy","name":"botoes","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"cenario","folderPath":"folders/Sprites/cenario.yy","name":"cenario","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"jogo","folderPath":"folders/Sprites/jogo.yy","name":"jogo","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"patos","folderPath":"folders/Sprites/patos.yy","name":"patos","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"tabuletas","folderPath":"folders/Sprites/tabuletas.yy","name":"tabuletas","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Tile Sets","folderPath":"folders/Tile Sets.yy","name":"Tile Sets","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Timelines","folderPath":"folders/Timelines.yy","name":"Timelines","resourceType":"GMFolder","resourceVersion":"2.0",},
+  "defaultScriptType": 1,
+  "Folders": [
+    {
+      "$GMFolder": "",
+      "%Name": "Animation Curves",
+      "folderPath": "folders/Animation Curves.yy",
+      "name": "Animation Curves",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Extensions",
+      "folderPath": "folders/Extensions.yy",
+      "name": "Extensions",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Fonts",
+      "folderPath": "folders/Fonts.yy",
+      "name": "Fonts",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Notes",
+      "folderPath": "folders/Notes.yy",
+      "name": "Notes",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Objects",
+      "folderPath": "folders/Objects.yy",
+      "name": "Objects",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Paths",
+      "folderPath": "folders/Paths.yy",
+      "name": "Paths",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Rooms",
+      "folderPath": "folders/Rooms.yy",
+      "name": "Rooms",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Scripts",
+      "folderPath": "folders/Scripts.yy",
+      "name": "Scripts",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Sequences",
+      "folderPath": "folders/Sequences.yy",
+      "name": "Sequences",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Shaders",
+      "folderPath": "folders/Shaders.yy",
+      "name": "Shaders",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Sounds",
+      "folderPath": "folders/Sounds.yy",
+      "name": "Sounds",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Sprites",
+      "folderPath": "folders/Sprites.yy",
+      "name": "Sprites",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Tile Sets",
+      "folderPath": "folders/Tile Sets.yy",
+      "name": "Tile Sets",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Timelines",
+      "folderPath": "folders/Timelines.yy",
+      "name": "Timelines",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "botoes",
+      "folderPath": "folders/Sprites/botoes.yy",
+      "name": "botoes",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "cenario",
+      "folderPath": "folders/Sprites/cenario.yy",
+      "name": "cenario",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "jogo",
+      "folderPath": "folders/Sprites/jogo.yy",
+      "name": "jogo",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "patos",
+      "folderPath": "folders/Sprites/patos.yy",
+      "name": "patos",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "tabuletas",
+      "folderPath": "folders/Sprites/tabuletas.yy",
+      "name": "tabuletas",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0",
+    },
   ],
-  "ForcedPrefabProjectReferences":[],
-  "IncludedFiles":[],
-  "isEcma":false,
-  "LibraryEmitters":[],
-  "MetaData":{
-    "IDEVersion":"2024.14.1.210",
+  "ForcedPrefabProjectReferences": [],
+  "IncludedFiles": [],
+  "isEcma": false,
+  "LibraryEmitters": [],
+  "MetaData": {
+    "IDEVersion": "2024.14.4.222",
   },
-  "name":"FlappyDuck",
-  "resources":[
-    {"id":{"name":"obj_game","path":"objects/obj_game/obj_game.yy",},},
-    {"id":{"name":"rm_game","path":"rooms/rm_game/rm_game.yy",},},
-    {"id":{"name":"scr_dados","path":"scripts/scr_dados/scr_dados.yy",},},
-    {"id":{"name":"scr_desenho","path":"scripts/scr_desenho/scr_desenho.yy",},},
-    {"id":{"name":"scr_regras","path":"scripts/scr_regras/scr_regras.yy",},},
-    {"id":{"name":"scr_som","path":"scripts/scr_som/scr_som.yy",},},
-    {"id":{"name":"scr_sprites","path":"scripts/scr_sprites/scr_sprites.yy",},},
-    {"id":{"name":"scr_teste","path":"scripts/scr_teste/scr_teste.yy",},},
-    {"id":{"name":"scr_toques","path":"scripts/scr_toques/scr_toques.yy",},},
-    {"id":{"name":"spr_board_coins","path":"sprites/spr_board_coins/spr_board_coins.yy",},},
-    {"id":{"name":"spr_board_points","path":"sprites/spr_board_points/spr_board_points.yy",},},
-    {"id":{"name":"spr_board_record","path":"sprites/spr_board_record/spr_board_record.yy",},},
-    {"id":{"name":"spr_board_store_coins","path":"sprites/spr_board_store_coins/spr_board_store_coins.yy",},},
-    {"id":{"name":"spr_bubble_small","path":"sprites/spr_bubble_small/spr_bubble_small.yy",},},
-    {"id":{"name":"spr_bubble","path":"sprites/spr_bubble/spr_bubble.yy",},},
-    {"id":{"name":"spr_button_again","path":"sprites/spr_button_again/spr_button_again.yy",},},
-    {"id":{"name":"spr_button_choose","path":"sprites/spr_button_choose/spr_button_choose.yy",},},
-    {"id":{"name":"spr_button_exit","path":"sprites/spr_button_exit/spr_button_exit.yy",},},
-    {"id":{"name":"spr_button_home","path":"sprites/spr_button_home/spr_button_home.yy",},},
-    {"id":{"name":"spr_button_next","path":"sprites/spr_button_next/spr_button_next.yy",},},
-    {"id":{"name":"spr_button_pause","path":"sprites/spr_button_pause/spr_button_pause.yy",},},
-    {"id":{"name":"spr_button_previous","path":"sprites/spr_button_previous/spr_button_previous.yy",},},
-    {"id":{"name":"spr_button_resume","path":"sprites/spr_button_resume/spr_button_resume.yy",},},
-    {"id":{"name":"spr_button_sound","path":"sprites/spr_button_sound/spr_button_sound.yy",},},
-    {"id":{"name":"spr_button_store","path":"sprites/spr_button_store/spr_button_store.yy",},},
-    {"id":{"name":"spr_coin","path":"sprites/spr_coin/spr_coin.yy",},},
-    {"id":{"name":"spr_count","path":"sprites/spr_count/spr_count.yy",},},
-    {"id":{"name":"spr_crow_night","path":"sprites/spr_crow_night/spr_crow_night.yy",},},
-    {"id":{"name":"spr_crow","path":"sprites/spr_crow/spr_crow.yy",},},
-    {"id":{"name":"spr_dots","path":"sprites/spr_dots/spr_dots.yy",},},
-    {"id":{"name":"spr_duck_astronauta","path":"sprites/spr_duck_astronauta/spr_duck_astronauta.yy",},},
-    {"id":{"name":"spr_duck_barcelos","path":"sprites/spr_duck_barcelos/spr_duck_barcelos.yy",},},
-    {"id":{"name":"spr_duck_feiticeiro","path":"sprites/spr_duck_feiticeiro/spr_duck_feiticeiro.yy",},},
-    {"id":{"name":"spr_duck_fenix","path":"sprites/spr_duck_fenix/spr_duck_fenix.yy",},},
-    {"id":{"name":"spr_duck_galaxia","path":"sprites/spr_duck_galaxia/spr_duck_galaxia.yy",},},
-    {"id":{"name":"spr_duck_mandarim","path":"sprites/spr_duck_mandarim/spr_duck_mandarim.yy",},},
-    {"id":{"name":"spr_duck_ninja","path":"sprites/spr_duck_ninja/spr_duck_ninja.yy",},},
-    {"id":{"name":"spr_duck_pirata","path":"sprites/spr_duck_pirata/spr_duck_pirata.yy",},},
-    {"id":{"name":"spr_duck01","path":"sprites/spr_duck01/spr_duck01.yy",},},
-    {"id":{"name":"spr_duck02","path":"sprites/spr_duck02/spr_duck02.yy",},},
-    {"id":{"name":"spr_duck03","path":"sprites/spr_duck03/spr_duck03.yy",},},
-    {"id":{"name":"spr_duck04","path":"sprites/spr_duck04/spr_duck04.yy",},},
-    {"id":{"name":"spr_duck05","path":"sprites/spr_duck05/spr_duck05.yy",},},
-    {"id":{"name":"spr_duck06","path":"sprites/spr_duck06/spr_duck06.yy",},},
-    {"id":{"name":"spr_end_panel","path":"sprites/spr_end_panel/spr_end_panel.yy",},},
-    {"id":{"name":"spr_end_title","path":"sprites/spr_end_title/spr_end_title.yy",},},
-    {"id":{"name":"spr_feather","path":"sprites/spr_feather/spr_feather.yy",},},
-    {"id":{"name":"spr_hourglass","path":"sprites/spr_hourglass/spr_hourglass.yy",},},
-    {"id":{"name":"spr_label_coins","path":"sprites/spr_label_coins/spr_label_coins.yy",},},
-    {"id":{"name":"spr_label_points","path":"sprites/spr_label_points/spr_label_points.yy",},},
-    {"id":{"name":"spr_label_record","path":"sprites/spr_label_record/spr_label_record.yy",},},
-    {"id":{"name":"spr_logo","path":"sprites/spr_logo/spr_logo.yy",},},
-    {"id":{"name":"spr_magnet","path":"sprites/spr_magnet/spr_magnet.yy",},},
-    {"id":{"name":"spr_medal_empty","path":"sprites/spr_medal_empty/spr_medal_empty.yy",},},
-    {"id":{"name":"spr_medal","path":"sprites/spr_medal/spr_medal.yy",},},
-    {"id":{"name":"spr_name_bubble_small","path":"sprites/spr_name_bubble_small/spr_name_bubble_small.yy",},},
-    {"id":{"name":"spr_name_feather","path":"sprites/spr_name_feather/spr_name_feather.yy",},},
-    {"id":{"name":"spr_name_hourglass","path":"sprites/spr_name_hourglass/spr_name_hourglass.yy",},},
-    {"id":{"name":"spr_name_magnet","path":"sprites/spr_name_magnet/spr_name_magnet.yy",},},
-    {"id":{"name":"spr_nest","path":"sprites/spr_nest/spr_nest.yy",},},
-    {"id":{"name":"spr_new_record","path":"sprites/spr_new_record/spr_new_record.yy",},},
-    {"id":{"name":"spr_numbers","path":"sprites/spr_numbers/spr_numbers.yy",},},
-    {"id":{"name":"spr_numbers2","path":"sprites/spr_numbers2/spr_numbers2.yy",},},
-    {"id":{"name":"spr_pause_panel","path":"sprites/spr_pause_panel/spr_pause_panel.yy",},},
-    {"id":{"name":"spr_pause_title","path":"sprites/spr_pause_title/spr_pause_title.yy",},},
-    {"id":{"name":"spr_pixel","path":"sprites/spr_pixel/spr_pixel.yy",},},
-    {"id":{"name":"spr_plus","path":"sprites/spr_plus/spr_plus.yy",},},
-    {"id":{"name":"spr_price_tag","path":"sprites/spr_price_tag/spr_price_tag.yy",},},
-    {"id":{"name":"spr_sky_dawn","path":"sprites/spr_sky_dawn/spr_sky_dawn.yy",},},
-    {"id":{"name":"spr_sky_dusk","path":"sprites/spr_sky_dusk/spr_sky_dusk.yy",},},
-    {"id":{"name":"spr_sky_night","path":"sprites/spr_sky_night/spr_sky_night.yy",},},
-    {"id":{"name":"spr_star","path":"sprites/spr_star/spr_star.yy",},},
-    {"id":{"name":"spr_text_start","path":"sprites/spr_text_start/spr_text_start.yy",},},
-    {"id":{"name":"spr_transition","path":"sprites/spr_transition/spr_transition.yy",},},
-    {"id":{"name":"spr_trunk_down","path":"sprites/spr_trunk_down/spr_trunk_down.yy",},},
-    {"id":{"name":"spr_trunk_up","path":"sprites/spr_trunk_up/spr_trunk_up.yy",},},
-    {"id":{"name":"spr_wallpaper01","path":"sprites/spr_wallpaper01/spr_wallpaper01.yy",},},
-    {"id":{"name":"spr_wallpaper02","path":"sprites/spr_wallpaper02/spr_wallpaper02.yy",},},
-    {"id":{"name":"spr_wallpaper03","path":"sprites/spr_wallpaper03/spr_wallpaper03.yy",},},
+  "name": "FlappyDuck",
+  "resources": [
+    {
+      "id": {
+        "name": "ext_browser",
+        "path": "extensions/ext_browser/ext_browser.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "obj_game",
+        "path": "objects/obj_game/obj_game.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "rm_game",
+        "path": "rooms/rm_game/rm_game.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "scr_dados",
+        "path": "scripts/scr_dados/scr_dados.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "scr_desenho",
+        "path": "scripts/scr_desenho/scr_desenho.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "scr_regras",
+        "path": "scripts/scr_regras/scr_regras.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "scr_som",
+        "path": "scripts/scr_som/scr_som.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "scr_sprites",
+        "path": "scripts/scr_sprites/scr_sprites.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "scr_teste",
+        "path": "scripts/scr_teste/scr_teste.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "scr_toques",
+        "path": "scripts/scr_toques/scr_toques.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_board_coins",
+        "path": "sprites/spr_board_coins/spr_board_coins.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_board_points",
+        "path": "sprites/spr_board_points/spr_board_points.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_board_record",
+        "path": "sprites/spr_board_record/spr_board_record.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_board_store_coins",
+        "path": "sprites/spr_board_store_coins/spr_board_store_coins.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_bubble",
+        "path": "sprites/spr_bubble/spr_bubble.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_bubble_small",
+        "path": "sprites/spr_bubble_small/spr_bubble_small.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_again",
+        "path": "sprites/spr_button_again/spr_button_again.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_choose",
+        "path": "sprites/spr_button_choose/spr_button_choose.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_exit",
+        "path": "sprites/spr_button_exit/spr_button_exit.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_home",
+        "path": "sprites/spr_button_home/spr_button_home.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_next",
+        "path": "sprites/spr_button_next/spr_button_next.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_pause",
+        "path": "sprites/spr_button_pause/spr_button_pause.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_previous",
+        "path": "sprites/spr_button_previous/spr_button_previous.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_resume",
+        "path": "sprites/spr_button_resume/spr_button_resume.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_sound",
+        "path": "sprites/spr_button_sound/spr_button_sound.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_store",
+        "path": "sprites/spr_button_store/spr_button_store.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_coin",
+        "path": "sprites/spr_coin/spr_coin.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_count",
+        "path": "sprites/spr_count/spr_count.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_crow",
+        "path": "sprites/spr_crow/spr_crow.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_crow_night",
+        "path": "sprites/spr_crow_night/spr_crow_night.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_dots",
+        "path": "sprites/spr_dots/spr_dots.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck01",
+        "path": "sprites/spr_duck01/spr_duck01.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck02",
+        "path": "sprites/spr_duck02/spr_duck02.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck03",
+        "path": "sprites/spr_duck03/spr_duck03.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck04",
+        "path": "sprites/spr_duck04/spr_duck04.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck05",
+        "path": "sprites/spr_duck05/spr_duck05.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck06",
+        "path": "sprites/spr_duck06/spr_duck06.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_astronauta",
+        "path": "sprites/spr_duck_astronauta/spr_duck_astronauta.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_barcelos",
+        "path": "sprites/spr_duck_barcelos/spr_duck_barcelos.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_feiticeiro",
+        "path": "sprites/spr_duck_feiticeiro/spr_duck_feiticeiro.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_fenix",
+        "path": "sprites/spr_duck_fenix/spr_duck_fenix.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_galaxia",
+        "path": "sprites/spr_duck_galaxia/spr_duck_galaxia.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_mandarim",
+        "path": "sprites/spr_duck_mandarim/spr_duck_mandarim.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_ninja",
+        "path": "sprites/spr_duck_ninja/spr_duck_ninja.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_duck_pirata",
+        "path": "sprites/spr_duck_pirata/spr_duck_pirata.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_end_panel",
+        "path": "sprites/spr_end_panel/spr_end_panel.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_end_title",
+        "path": "sprites/spr_end_title/spr_end_title.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_feather",
+        "path": "sprites/spr_feather/spr_feather.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_hourglass",
+        "path": "sprites/spr_hourglass/spr_hourglass.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_label_coins",
+        "path": "sprites/spr_label_coins/spr_label_coins.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_label_points",
+        "path": "sprites/spr_label_points/spr_label_points.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_label_record",
+        "path": "sprites/spr_label_record/spr_label_record.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_logo",
+        "path": "sprites/spr_logo/spr_logo.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_magnet",
+        "path": "sprites/spr_magnet/spr_magnet.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_medal",
+        "path": "sprites/spr_medal/spr_medal.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_medal_empty",
+        "path": "sprites/spr_medal_empty/spr_medal_empty.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_name_bubble_small",
+        "path": "sprites/spr_name_bubble_small/spr_name_bubble_small.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_name_feather",
+        "path": "sprites/spr_name_feather/spr_name_feather.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_name_hourglass",
+        "path": "sprites/spr_name_hourglass/spr_name_hourglass.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_name_magnet",
+        "path": "sprites/spr_name_magnet/spr_name_magnet.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_nest",
+        "path": "sprites/spr_nest/spr_nest.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_new_record",
+        "path": "sprites/spr_new_record/spr_new_record.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_numbers",
+        "path": "sprites/spr_numbers/spr_numbers.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_numbers2",
+        "path": "sprites/spr_numbers2/spr_numbers2.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_pause_panel",
+        "path": "sprites/spr_pause_panel/spr_pause_panel.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_pause_title",
+        "path": "sprites/spr_pause_title/spr_pause_title.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_pixel",
+        "path": "sprites/spr_pixel/spr_pixel.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_plus",
+        "path": "sprites/spr_plus/spr_plus.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_price_tag",
+        "path": "sprites/spr_price_tag/spr_price_tag.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_sky_dawn",
+        "path": "sprites/spr_sky_dawn/spr_sky_dawn.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_sky_dusk",
+        "path": "sprites/spr_sky_dusk/spr_sky_dusk.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_sky_night",
+        "path": "sprites/spr_sky_night/spr_sky_night.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_star",
+        "path": "sprites/spr_star/spr_star.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_text_start",
+        "path": "sprites/spr_text_start/spr_text_start.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_transition",
+        "path": "sprites/spr_transition/spr_transition.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_trunk_down",
+        "path": "sprites/spr_trunk_down/spr_trunk_down.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_trunk_up",
+        "path": "sprites/spr_trunk_up/spr_trunk_up.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_wallpaper01",
+        "path": "sprites/spr_wallpaper01/spr_wallpaper01.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_wallpaper02",
+        "path": "sprites/spr_wallpaper02/spr_wallpaper02.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_wallpaper03",
+        "path": "sprites/spr_wallpaper03/spr_wallpaper03.yy",
+      },
+    },
   ],
-  "resourceType":"GMProject",
-  "resourceVersion":"2.0",
-  "RoomOrderNodes":[
-    {"roomId":{"name":"rm_game","path":"rooms/rm_game/rm_game.yy",},},
+  "resourceType": "GMProject",
+  "resourceVersion": "2.0",
+  "RoomOrderNodes": [
+    {
+      "roomId": {
+        "name": "rm_game",
+        "path": "rooms/rm_game/rm_game.yy",
+      },
+    },
   ],
-  "templateType":null,
-  "TextureGroups":[
-    {"$GMTextureGroup":"","%Name":"Default","autocrop":false,"border":2,"compressFormat":"bz2","customOptions":"","directory":"","groupParent":null,"isScaled":true,"loadType":"default","mipsToGenerate":0,"name":"Default","resourceType":"GMTextureGroup","resourceVersion":"2.0","targets":-1,},
+  "templateType": null,
+  "TextureGroups": [
+    {
+      "$GMTextureGroup": "",
+      "%Name": "Default",
+      "autocrop": false,
+      "border": 2,
+      "compressFormat": "bz2",
+      "customOptions": "",
+      "directory": "",
+      "groupParent": null,
+      "isScaled": true,
+      "loadType": "default",
+      "mipsToGenerate": 0,
+      "name": "Default",
+      "resourceType": "GMTextureGroup",
+      "resourceVersion": "2.0",
+      "targets": -1,
+    },
   ],
 }

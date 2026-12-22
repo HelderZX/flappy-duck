@@ -1,0 +1,14 @@
+{
+  "name": "Flappy Duck",
+  "short_name": "Flappy Duck",
+  "lang": "pt",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#006bac",
+  "theme_color": "#006bac",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

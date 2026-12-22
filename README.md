@@ -2,7 +2,7 @@
 
 A Flappy Bird-style game built with GameMaker Studio. Guide your duck through obstacles, collect coins, and unlock new skins in the store!
 
-▶️ **Play it:** https://helderzx.com/flappy-duck/
+▶️ **Play it:** https://flappy-duck.helderzx.com
 
 ## ✨ Features
 
@@ -25,30 +25,25 @@ Tap, click or press **Space** to flap. Get past the trunks, collect coins and sp
 
 | Version | Where | How |
 |---|---|---|
-| Web | `web/` | Open `web/index.html` in a browser |
-| Android | `android/` | `cd android && ./gradlew assembleDebug` (needs the Android SDK); the APK ends up in `app/build/outputs/apk/debug/` |
-| GameMaker (original) | `FlappyDuck.yyp` | Open the project in GameMaker Studio |
+| Windows | `FlappyDuck.yyp` | `powershell -File tools\compilar.ps1`; the game ends up in `build\windows\` |
+| Browser | `web/` | `powershell -File tools\compilar.ps1 browser`, then `python tools/pagina.py`. `web/` is what GameMaker exports and what the site serves |
+| Android | `FlappyDuck.yyp` | From GameMaker, with the Android paths and the signing key set in its preferences |
 
-The web version is a rewrite of the GameMaker game with the same sprites, sizes and prices. It adds power-ups, crows, nests, medals and a difficulty curve in which every jump can be made. The Android app shows the files in `web/`.
-After changing a sprite, run `python3 tools/sprites.py` (needs Pillow).
+Everything comes out of the one GameMaker project. `referencia/` holds the earlier JavaScript version: it is where the sprite sheet lives and it is not published. `android/` is the old app that wrapped that version, kept until GameMaker builds the Android package.
 
-For the Play Store, `./gradlew bundleRelease` signs with the key described in `android/assinatura.properties` (`ficheiro`, `nome`, `senha`). Neither that file nor its key is in the repository.
+The project files are generated: `python tools/gamemaker.py` cuts `referencia/sprites.png` into sprites and writes the `.yy` files. Drawings retouched by hand go in `origem/retoques/` and are laid over the sheet. Game code lives in `scripts/`, and `extensions/ext_browser/` has the little that only the browser needs (touches in order, screen density, leaving the tab).
 
-`android/teste.keystore` only signs test builds. It must not be used for the Play Store.
+Tests: with `FD_TEST` set to `fotos`, `fotos,alto` or `maratona` the game plays by itself and saves a picture of each screen. `node tools/browser.js` does the same with the browser export and `python tools/compara.py` compares the two sets.
 
 ## 💻 Tech Stack
 
-- GameMaker Studio (GML) for the original
-- JavaScript and Canvas for the web version
-- Java and WebView for the Android app
-- Buffer-based save system for persistent data
-- JSON for save file serialization
+- GameMaker (GML) for Windows, browser and Android
+- Python for generating the project files and the page
+- JSON save file
 
 ## 🎮 Game Structure
 
-- **rm_home** - Main menu with play and store buttons
-- **rm_game** - Main gameplay room
-- **rm_store** - Shop to purchase new duck skins
+One room and one object. The home screen, the game and the store are states of the same loop, drawn on a small surface that is enlarged by whole numbers.
 
 ## 🎯 Learning Goals
 
