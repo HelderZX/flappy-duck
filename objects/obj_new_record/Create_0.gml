@@ -1,2 +1,0 @@
-
-hsp = global.vel;
