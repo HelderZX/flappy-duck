@@ -6,6 +6,7 @@
 A página que o GameMaker escreve fica com o nome do jogo, o ícone, a ficha de instalação e as regras
 de estilo que fazem o jogo ocupar o ecrã todo. O resto da pasta é substituído.
 """
+import hashlib
 import re
 import shutil
 import sys
@@ -55,6 +56,16 @@ def build(out):
         shutil.rmtree(out)
     shutil.copytree(MADE / 'html5game', out / 'html5game', ignore=shutil.ignore_patterns('teste_*'))
     (out / 'index.html').write_text(page, encoding='utf-8')
+    # O browser guarda os ficheiros 10 minutos. O jogo já traz um número novo a cada exportação; o ficheiro
+    # da extensão não, e um antigo com o jogo novo deixa-o parado. Por isso leva o resumo do conteúdo no nome.
+    game = next(f for f in (out / 'html5game').glob('*.js') if not f.name.startswith('tph_'))
+    code = game.read_text(encoding='utf-8')
+    for script in sorted((out / 'html5game').glob('tph_*.js')):
+        named = f'{script.stem}.{hashlib.md5(script.read_bytes()).hexdigest()[:10]}.js'
+        assert code.count(f'"{script.name}"') == 1, 'o jogo exportado não carrega ' + script.name
+        code = code.replace(f'"{script.name}"', f'"{named}"')
+        script.rename(script.with_name(named))
+    game.write_text(code, encoding='utf-8')
     for path in EXTRA:
         shutil.copy(path, out / path.name)
     shutil.copy(LOGO, out / 'logo.png')
