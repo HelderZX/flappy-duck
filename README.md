@@ -7,6 +7,9 @@ A Flappy Bird-style game built with GameMaker Studio. Guide your duck through ob
 - Tap/click or press space to flap and keep the duck airborne
 - Avoid trunks and obstacles
 - Collect coins during gameplay
+- Power-ups: shield, magnet, slow motion and double coins
+- Land on a nest to collect the egg, worth 3 coins
+- Bronze, silver and gold medals at 10, 25 and 50 points
 - Unlock up to 6 different duck skins in the store
 - High score tracking with persistent save data
 - Screen shake effects on collision
@@ -24,7 +27,7 @@ Tap, click or press **Space** to flap. Get past the trunks, collect coins and sp
 | Android | `android/` | `cd android && ./gradlew assembleDebug` (needs the Android SDK); the APK ends up in `app/build/outputs/apk/debug/` |
 | GameMaker (original) | `FlappyDuck.yyp` | Open the project in GameMaker Studio |
 
-The web version is a rewrite of the GameMaker game with the same sprites, sizes, speeds and prices. The Android app shows the files in `web/`.
+The web version is a rewrite of the GameMaker game with the same sprites, sizes and prices. It adds power-ups, crows, nests, medals and a difficulty curve in which every jump can be made. The Android app shows the files in `web/`.
 After changing a sprite, run `python3 tools/sprites.py` (needs Pillow).
 
 `android/teste.keystore` only signs test builds. It must not be used for the Play Store.

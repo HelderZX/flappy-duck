@@ -15,6 +15,7 @@ from PIL import Image
 from buttons import buttons
 from end_screen import end_screen
 from new_art import all_art
+from signs import signs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, 'web')
@@ -162,6 +163,7 @@ def main():
     sprites.update(buttons(blank_button(), frames('button_exit')[0]))
     sprites.update(all_art())
     sprites.update(end_screen(frames))
+    sprites.update(signs(frames, sprites))
     sprites['text_start'] = [text('Toca para', 'começar')]
     sprites['text_resume'] = [text('Toca para', 'continuar')]
 

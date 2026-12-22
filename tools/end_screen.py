@@ -53,18 +53,18 @@ def label(word):
     return img
 
 
-def title(word):
+def title(word, letters=None):
     parts = []
     for ch in word:
-        rows = FAT[ch]
+        rows = (letters or FAT)[ch]
         w = max(map(len, rows))
         solid = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == 'x'}
-        part = Image.new('RGBA', (w, 15))
+        part = Image.new('RGBA', (w, 17))
         for x, y in solid:
             c = 'l' if (x, y - 1) not in solid else 'n' if (x, y + 1) not in solid or (x + 1, y) not in solid else 'm'
             part.putpixel((x, y), PAL[c] + (255,))
         parts.append(outline(part))
-    img = Image.new('RGBA', (sum(p.width for p in parts), 17))
+    img = Image.new('RGBA', (sum(p.width for p in parts), 19))
     x = 0
     for p in parts:
         img.alpha_composite(p, (x, 0))

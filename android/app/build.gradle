@@ -8,8 +8,8 @@ android {
         applicationId 'com.helderzx.flappyduck'
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName '1.4'
+        versionCode 6
+        versionName '1.5'
     }
     // Chave só para testes, igual em todas as máquinas, para um APK novo instalar por cima do anterior
     signingConfigs {

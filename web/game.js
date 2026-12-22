@@ -1,11 +1,12 @@
-// Flappy Duck na web. Reproduz o projeto GameMaker desta pasta: as mesmas medidas, velocidades e
-// preços (216 × 384, 60 passos por segundo). Em ecrãs mais altos há mais céu e mais chão; a zona
+// Flappy Duck na web. Reproduz o projeto GameMaker desta pasta: as mesmas medidas e preços
+// (216 × 384, 60 passos por segundo). Em ecrãs mais altos há mais céu e mais chão; a zona
 // de jogo não muda.
 'use strict'
 
 const W = 216
 const H = 384
 const GAP = 64
+const EASY_GAP = 14 // folga a mais no primeiro tronco, que se perde ao longo dos sete primeiros
 const PRICES = [0, 5, 80, 125, 400, 800]
 const DUCK_X = 32
 const SKIES = ['wallpaper01', 'sky_dusk', 'sky_night', 'sky_dawn']
@@ -100,7 +101,18 @@ const logo = { y: 148, v: 0.25 }
 
 const lerp = (a, b, t) => a + (b - a) * t
 
-const randomY = (sways) => sways ? -162 + Math.random() * 148 : -176 + Math.random() * 176
+// A velocidade sobe depressa ao princípio e abranda até um máximo
+const speedAt = (points) => 2 + 2.4 * (1 - Math.exp(-points / 45))
+
+// Altura da abertura seguinte. O salto nunca é maior do que dá para fazer desde que o tronco
+// se vê, com um quarto de segundo para reagir: perde-se por falhar, não por azar.
+function nextGap(from, speed, sways) {
+  const time = Math.min((W - 30) / speed, 90 - 24 / speed) - 15
+  const room = 12 - (sways ? 12 : 0)
+  const low = Math.max(sways ? -162 : -176, from - 1.7 * time - room)
+  const high = Math.min(sways ? -14 : 0, from + 0.08 * time * time + room)
+  return low + Math.random() * (high - low)
+}
 
 function newGame() {
   room = 'game'
@@ -108,7 +120,7 @@ function newGame() {
   game = {
     y: 200, vsp: 0, grv: 0, angle: 0, wing: -1, sinceFlap: 10, wait: 60,
     playing: false, dead: false, deadFor: 0, paused: false,
-    vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: randomY(false),
+    vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: nextGap(-88, 2, false), count: 0, notes: [], label: null,
     items: [], crows: [], power: null, shield: false, safe: 0, slow: 1,
     freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
     boardFrame: 0, coinBoard: null, shake: null, oldRecord: save.record, earned: 0, end: 0,
@@ -205,6 +217,9 @@ function stepGame() {
   if (sky !== g.sky && ++g.skyFade >= 120) { g.sky = sky; g.skyFade = 0 }
   for (const b of g.bits) { b.x += b.vx; b.y += b.vy; b.vy += b.grv; b.vx *= 0.97; b.life-- }
   g.bits = g.bits.filter((b) => b.life > 0)
+  for (const n of g.notes) { n.y -= 0.3; n.life-- }
+  g.notes = g.notes.filter((n) => n.life > 0)
+  if (g.label && --g.label.left <= 0) g.label = null
   if (g.wait > 0 && --g.wait === 0) start()
 
   // Pato
@@ -219,17 +234,19 @@ function stepGame() {
     if (g.power && --g.power.left <= 0) g.power = null
     if (g.safe > 0) g.safe--
     g.slow = lerp(g.slow, g.power && g.power.name === 'hourglass' ? 0.6 : 1, 0.08)
-    const full = g.points > 1 ? 2 + g.points / 20 : 2
+    const full = speedAt(g.points)
     g.vel = full * g.slow
     if ((g.counter += g.slow) >= 90) {
       g.counter = 0
       const y = g.nextY
       const sway = g.nextSway || 0
       const x = W + 48
-      const crown = g.points + 1 === save.record
-      g.trunks.push({ x, y, base: y, sway, t: Math.random() * 6, crown, scored: false, nest: 0 })
+      const gap = GAP + Math.max(0, EASY_GAP - 2 * g.count)
+      // A coroa marca o tronco que bate o recorde
+      const crown = ++g.count === save.record + 1 && save.record > 0
+      g.trunks.push({ x, y, gap, base: y, sway, t: Math.random() * 6, crown, scored: false, nest: 0 })
       g.nextSway = g.points >= SWAY_FROM && Math.random() < 0.3 ? 12 : 0
-      g.nextY = randomY(g.nextSway > 0)
+      g.nextY = nextGap(y, full, sway > 0 || g.nextSway > 0)
       // Uma moeda na abertura, ou uma fila que mostra o caminho até à abertura seguinte
       const extra = Math.random()
       if (!crown && !sway && extra > 0.8) g.coins.push({ x, y: y + 278, f: 0 })
@@ -240,10 +257,10 @@ function stepGame() {
       if (between < 0.16 && g.points >= CROW_FROM) {
         const side = half.y > 250 ? -1 : half.y < 130 ? 1 : Math.random() < 0.5 ? -1 : 1
         g.crows.push({ x: half.x, base: half.y + side * 52, y: half.y + side * 52, t: Math.random() * 6, heard: false })
-      } else if (between < 0.3 && g.points >= 3) {
+      } else if (between >= 0.16 && between < 0.28 && g.points >= 3) {
         const names = Object.keys(POWERS).filter((n) => n !== 'bubble_small' || !g.shield)
         g.items.push({ ...half, base: half.y, name: names[Math.floor(Math.random() * names.length)] })
-      } else if (between < 0.6) {
+      } else if (between >= 0.28 && between < 0.5) {
         for (const k of [0.3, 0.5, 0.7]) {
           const ease = k * k * (3 - 2 * k)
           g.coins.push({ x: x + 90 * full * k, y: lerp(y, g.nextY, ease) + 278, f: 0 })
@@ -260,9 +277,9 @@ function stepGame() {
     t.x -= g.vel
     if (t.sway && !g.dead) t.y = t.base + Math.sin((t.t += 0.03 * g.slow)) * t.sway
     const gapTop = t.y + 246
-    const mid = gapTop + GAP / 2
+    const mid = gapTop + t.gap / 2
     if (g.dead) continue
-    if (box.r > t.x - 13 && box.l < t.x + 12 && (box.t < gapTop - 1 || box.b > gapTop + GAP)) {
+    if (box.r > t.x - 13 && box.l < t.x + 12 && (box.t < gapTop - 1 || box.b > gapTop + t.gap)) {
       if (!g.safe) hurt()
       continue
     }
@@ -272,9 +289,9 @@ function stepGame() {
       g.bump = 8
       sounds.point()
     }
-    if (t.nest === 1 && touches({ ...box, t: box.t - 4 }, t.x, gapTop + GAP - 8, 7)) {
+    if (t.nest === 1 && touches({ ...box, t: box.t - 4 }, t.x, gapTop + t.gap - 8, 7)) {
       t.nest = 2
-      earn(3, t.x, gapTop + GAP - 8, ['#f6ca9f', '#f9e6cf', '#ffffff'])
+      earn(3, t.x, gapTop + t.gap - 8, ['#f6ca9f', '#f9e6cf', '#ffffff'])
     }
     if (t.crown && touches(box, t.x, mid, 9)) {
       t.crown = false
@@ -305,6 +322,7 @@ function stepGame() {
     if (i.name === 'bubble_small') g.shield = true
     else g.power = { name: i.name, left: POWERS[i.name], total: POWERS[i.name] }
     sounds.power()
+    g.label = { name: 'name_' + i.name, left: 80 }
     burst(i.x, i.y, 10, ['#ffffff', '#94fdff', '#ffeb57'], 1.6, 0.03)
   }
   g.items = g.items.filter((i) => i.x > -20 && !i.taken)
@@ -345,6 +363,7 @@ function earn(n, x, y, colors) {
   g.earned += n
   store()
   sounds.coin()
+  if (n > 1) g.notes.push({ coins: n, x, y: y - 16, life: 50 })
   burst(x, y, 6 * Math.min(n, 3), colors, 1.3, 0.03)
   g.coinBoard = { up: g.coinBoard ? g.coinBoard.up : 0, wait: 60, frame: g.coinBoard ? g.coinBoard.frame : 0 }
 }
@@ -488,8 +507,8 @@ function blink(name, y) {
 
 // Onde está cada botão, em que ecrã, que desenho usa e o que faz
 const BUTTONS = {
-  store: { on: () => room === 'home', at: () => [164, 78 + safe], art: () => ['store', 0], run: () => goTo(openShop) },
-  sound: { on: () => room === 'home', at: () => [164, 126 + safe], art: () => ['sound', save.sound ? 0 : 2], run: toggleSound },
+  store: { on: () => room === 'home', at: () => [164, 34 + safe], art: () => ['store', 0], run: () => goTo(openShop) },
+  sound: { on: () => room === 'home', at: () => [164, 82 + safe], art: () => ['sound', save.sound ? 0 : 2], run: toggleSound },
   exit: { on: () => room === 'shop', at: () => [26, top_ + 26], art: () => ['exit', 0], run: () => goTo(goHome) },
   previous: { on: () => room === 'shop', at: () => [46, top_ + 217], art: () => ['previous', 0], run: () => turn(-1) },
   next: { on: () => room === 'shop', at: () => [126, top_ + 217], art: () => ['next', 0], run: () => turn(1) },
@@ -556,9 +575,9 @@ function drawGame() {
   if (!g.dead && !(g.safe && frame % 8 < 4)) drawDuck()
   for (const t of g.trunks) {
     trunkUp(t.x, t.y)
-    trunkDown(t.x, t.y + 246 + GAP)
-    const mid = top_ + t.y + 246 + 32
-    if (t.nest) draw('nest', t.nest - 1, t.x - 14, top_ + t.y + 246 + GAP - 13)
+    trunkDown(t.x, t.y + 246 + t.gap)
+    const mid = top_ + t.y + 246 + t.gap / 2
+    if (t.nest) draw('nest', t.nest - 1, t.x - 14, top_ + t.y + 246 + t.gap - 13)
     if (t.crown) draw('new_record', 0, t.x - 9, mid - 7)
   }
   if (g.dead) drawDuck() // cai à frente do tronco
@@ -567,10 +586,18 @@ function drawGame() {
     const s = ATLAS[i.name]
     draw(i.name, 0, i.x - s.w / 2, top_ + i.y - s.h / 2)
   }
-  for (const c of g.crows) draw('crow', [0, 1, 2, 1][Math.floor(c.t) % 4], c.x - 21, top_ + c.y - 22)
+  const crow = SKIES[g.sky] === 'sky_night' ? 'crow_night' : 'crow'
+  for (const c of g.crows) draw(crow, [0, 1, 2, 1][Math.floor(c.t) % 4], c.x - 21, top_ + c.y - 22)
   for (const b of g.bits) {
     ctx.fillStyle = b.color
     ctx.fillRect(Math.floor(b.x), top_ + Math.floor(b.y), b.wide, b.wide > 1 ? 2 : 1)
+  }
+  // Moedas ganhas de uma vez, a subir
+  for (const n of g.notes) {
+    const x = Math.round(Math.max(4, n.x - 8))
+    const y = top_ + Math.round(n.y)
+    draw('plus', 0, x, y + 2)
+    number('numbers2', n.coins, x + 11.5, y, 1)
   }
   ctx.restore()
   if (g.flash) {
@@ -581,6 +608,8 @@ function drawGame() {
   if (g.end) return drawEnd()
   pointsBoard()
   powerBoard()
+  // O que se acabou de apanhar, por palavras
+  if (g.label) draw(g.label.name, 0, Math.round((W - ATLAS[g.label.name].w) / 2), safe + 60 - Math.max(0, g.label.left - 74))
   if (g.coinBoard) {
     const y = viewH - g.coinBoard.up
     draw('board_coins', g.coinBoard.frame, 8, y)
@@ -680,9 +709,9 @@ function drawShop() {
   const owned = save.owned[mid]
   // A aba do preço só existe enquanto há preço
   if (!owned) {
-    piece('button_buy', 0, 0, 90, 22, 62, top_ + 278, 90, 22)
-    piece('button_buy_text', 0, 0, 90, 22, 62, top_ + 278, 90, 22, 1)
-    numberEnding(PRICES[mid], 107, top_ + 286)
+    const n = String(PRICES[mid]).length
+    draw('price_tag', n - 1, 63, top_ + 274)
+    numberEnding(PRICES[mid], 63 + 45 - Math.floor((n * 8 + 21) / 2) + n * 8 - 1, top_ + 282)
   }
   button('buy')
 
@@ -806,6 +835,9 @@ window.addEventListener('keydown', (e) => {
 // Botão "voltar" do Android. Devolve false quando já não há para onde voltar.
 function back() {
   if (room === 'home') return false
+  // A meio de uma partida, o primeiro "voltar" só pausa
+  if (room === 'game' && game.playing && !game.paused) { game.paused = true; return true }
+  if (room === 'game' && game.points > save.record) { save.record = game.points; store() }
   goTo(goHome)
   return true
 }

@@ -260,7 +260,7 @@ def all_art():
     return {
         'crow': [crow(0), crow(1), crow(2)],
         'bubble': [bubble()],
-        'bubble_small': [bubble(22)],
+        'bubble_small': [outline(bubble(22))],
         'magnet': [magnet()],
         'hourglass': [outline(ascii_art(HOURGLASS))],
         'feather': [outline(ascii_art(FEATHER))],
