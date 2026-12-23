@@ -192,7 +192,6 @@ function fd_draw_game() {
 		fd_number("numbers2", SV.coins, 30, by + 16, 1);
 	}
 	if (!g.paused) {
-		if (g.back < RISE && !g.dead) fd_draw_count();
 		fd_button("pause", 0);
 	}
 	else if (g.resuming > 0) fd_draw_count();
@@ -267,14 +266,11 @@ function fd_draw_end() {
 	fd_button("shop", drop);
 }
 
+// A contagem antes de a partida arrancar e ao voltar da pausa: só o número, sem tabuleta
 function fd_draw_count() {
-	var bx = 75;
-	// Ao sair desce um pouco, a ganhar balanço, e sobe
-	var t = G.resuming > 0 ? 0 : G.back / RISE;
-	var by = fd_pause_top() - fd_round((2 * t * t * t - t * t) * (fd_pause_top() + 48));
-	fd_piece("board_points", 0, 0, 64, 4, bx, 0, 64, by);
-	fd_draw("board_points", 0, bx, by);
-	fd_draw("count", max(0, ceil(G.resuming / G.per) - 1), bx + 28, by + 15);
+	// três vezes maior do que na tabuleta, ao centro, para se ler sozinho sobre o céu
+	var a = fd_art("count");
+	draw_sprite_ext(a.spr, clamp(ceil(G.resuming / G.per) - 1, 0, a.n - 1), fd_snap(W / 2 - a.w * 1.5 + global.sx), fd_snap(fd_pause_top() + global.sy), 3, 3, 0, c_white, global.alpha);
 }
 
 function fd_draw_pause() {

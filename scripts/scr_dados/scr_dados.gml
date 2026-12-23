@@ -15,7 +15,6 @@
 #macro START_COUNT 60    // passos de cada número da contagem antes de a partida começar (3 segundos ao todo)
 #macro COUNT 40          // passos de cada número da contagem ao voltar da pausa
 #macro BACK 150          // passos até o voo estar outra vez à velocidade normal
-#macro RISE 36           // passos que a tabuleta da contagem leva a subir para fora do ecrã
 
 #macro G global.game
 #macro SV global.save
