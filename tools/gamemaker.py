@@ -27,6 +27,9 @@ def origin(name, w):
         return 0, 0
     return {42: (21, 27), 32: (16, 15)}.get(w, (15, 15))
 
+# O número da versão, que aparece no menu do jogo e vai no pacote Android. Sobe 1 em versao.txt a cada publicação.
+VERSION = int((ROOT / 'versao.txt').read_text().strip())
+
 
 def folder(name):
     if name.startswith('duck'):
@@ -135,6 +138,7 @@ def sprites():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'scr_sprites.gml').write_text(
         '// Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.\n\n'
+        f'#macro VERSION {VERSION}\n\n'
         'function fd_art_init() {\n\tglobal.art = {};\n' + lines + '\n}\n\n'
         'function fd_art_add(name, spr) {\n'
         '\tglobal.art[$ name] = { spr: spr, w: sprite_get_width(spr), h: sprite_get_height(spr), n: sprite_get_number(spr),\n'
@@ -240,7 +244,7 @@ def options():
     path = ROOT / 'options/android/options_android.yy'
     android = load(path)
     android.update(
-        option_android_display_name='Flappy Duck', option_android_version='1.10.0.11',
+        option_android_display_name='Flappy Duck', option_android_version=f'1.10.{VERSION}.{11 + VERSION}',
         option_android_package_domain='com', option_android_package_company='helderzx', option_android_package_product='flappyduck',
         option_android_orient_portrait=True, option_android_orient_portrait_flipped=False,
         option_android_orient_landscape=False, option_android_orient_landscape_flipped=False,

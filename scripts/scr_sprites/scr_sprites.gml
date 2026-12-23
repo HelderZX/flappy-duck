@@ -1,5 +1,7 @@
 // Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.
 
+#macro VERSION 1
+
 function fd_art_init() {
 	global.art = {};
 	fd_art_add("board_coins", spr_board_coins);

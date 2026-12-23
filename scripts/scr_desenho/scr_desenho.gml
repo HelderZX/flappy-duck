@@ -115,6 +115,8 @@ function fd_draw_home() {
 	fd_blink("text_start", TOP + 290);
 	fd_button("store", 0);
 	fd_button("sound", 0);
+	// O número da versão, para se ver logo se o jogo instalado é o último
+	fd_number("numbers2", VERSION, W / 2, TOP + H - 12, 1);
 }
 
 // Um pato pelo centro do corpo, que é por onde roda e cresce
