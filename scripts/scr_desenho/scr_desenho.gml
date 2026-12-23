@@ -93,7 +93,11 @@ function fd_power_board() {
 	var a = fd_art(p.name);
 	fd_draw(p.name, 0, bx + 32 - floor(a.w / 2), SAFE + 15 + floor((25 - a.h) / 2));
 	fd_rect(bx + 15, SAFE + 43, 34, 5, fd_rgb(0x131313), 1);
-	fd_rect(bx + 16, SAFE + 44, ceil(32 * p.left / p.total), 3, fd_rgb(0xffc825), 1);
+	// O tempo que resta, pintado como os algarismos da pontuação: prata com luz em cima e sombra em baixo
+	var left = ceil(32 * p.left / p.total);
+	fd_rect(bx + 16, SAFE + 44, left, 1, fd_rgb(0xc7cfdd), 1);
+	fd_rect(bx + 16, SAFE + 45, left, 1, fd_rgb(0x92a1b9), 1);
+	fd_rect(bx + 16, SAFE + 46, left, 1, fd_rgb(0x657392), 1);
 }
 
 function fd_blink(name, dy) {
@@ -120,7 +124,11 @@ function fd_draw_home() {
 	fd_button("store", 0);
 	fd_button("sound", 0);
 	// O número da versão, para se ver logo se o jogo instalado é o último
-	fd_number("numbers2", VERSION, W / 2, TOP + H - 12, 1);
+	var pre = fd_art("label_version").w + 1;
+	var wide = pre + string_length(string(VERSION)) * 8 - 1;
+	var left = fd_round((W - wide) / 2);
+	fd_draw("label_version", 0, left, TOP + H - 12);
+	fd_number("numbers2", VERSION, left + pre + (wide - pre) / 2, TOP + H - 12, 1);
 }
 
 // Um pato pelo centro do corpo, que é por onde roda e cresce

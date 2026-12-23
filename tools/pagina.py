@@ -8,6 +8,8 @@ de estilo que fazem o jogo ocupar o ecrã todo. O resto da pasta é substituído
 """
 import hashlib
 import re
+import json
+from PIL import Image
 import shutil
 import sys
 from pathlib import Path
@@ -35,21 +37,34 @@ STYLE = """            html, body { height: 100%; overflow: hidden; background: 
             #espera { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
                 justify-content: center; gap: 28px; background: #0a2638; }
             #espera img { width: min(66vw, 420px, 60vh); image-rendering: pixelated; }
-            #espera div { width: 132px; height: 12px; box-sizing: border-box; border: 3px solid #131313; background: #131313; overflow: hidden; }
-            #espera div::after { content: ""; display: block; width: 36px; height: 100%; background: #ffc825;
-                animation: espera 1.1s steps(11) infinite; }
-            @keyframes espera { from { transform: translateX(-36px); } to { transform: translateX(132px); } }
+            /* O pato a bater as asas, com os quadros do próprio jogo */
+            #espera div { width: WAIT_Wpx; height: WAIT_Hpx; background: url(espera.png) 0 0 / auto 100%; image-rendering: pixelated;
+                animation: espera WAIT_Ts steps(WAIT_N) infinite; }
+            @keyframes espera { to { background-position: -WAIT_ALLpx 0; } }
 """
 
 WAIT = """        <div id="espera"><img src="logo.png" alt="Flappy Duck" /><div></div></div>
 """
 
 
+def strip(folder, scale):
+    """Os quadros de um desenho animado, lado a lado e ampliados: é o que mexe na página de espera."""
+    data = json.loads(re.sub(r',(\s*[}\]])', r'\1', next(folder.glob('*.yy')).read_text(encoding='utf-8')))
+    frames = [Image.open(folder / (f['name'] + '.png')).convert('RGBA') for f in data['frames']]
+    w, h = frames[0].size
+    out = Image.new('RGBA', (w * len(frames), h))
+    for i, frame in enumerate(frames):
+        out.paste(frame, (i * w, 0))
+    return out.resize((out.width * scale, h * scale), Image.NEAREST), len(frames), w * scale, h * scale
+
+
 def build(out):
+    moving, count, w, h = strip(ROOT / 'sprites/spr_duck01', 3)
+    style = STYLE.replace('WAIT_W', str(w)).replace('WAIT_H', str(h)).replace('WAIT_ALL', str(w * count)).replace('WAIT_N', str(count)).replace('WAIT_T', str(round(count * 0.07, 2)))
     page = (MADE / 'index.html').read_text(encoding='utf-8')
     page = page.replace('<html lang="en">', '<html lang="pt">')
     page, n = re.subn(r' *<meta name ?="viewport"[^>]*/>\n', HEAD, page)
-    page, m = re.subn(r'( *)/\* Custom Runner Styles \*/', STYLE + r'\1/* Custom Runner Styles */', page)
+    page, m = re.subn(r'( *)/\* Custom Runner Styles \*/', style + r'\1/* Custom Runner Styles */', page)
     page, k = re.subn(r'(<body[^>]*>\n)', lambda found: found.group(1) + WAIT, page)
     assert n == 1 and m == 1 and k == 1, 'a página exportada mudou de formato'
     if out.exists():
@@ -84,6 +99,7 @@ def build(out):
     for path in EXTRA:
         shutil.copy(path, out / path.name)
     shutil.copy(LOGO, out / 'logo.png')
+    moving.save(out / 'espera.png')
     size = sum(f.stat().st_size for f in out.rglob('*') if f.is_file())
     print(f'{out}: {sum(1 for f in out.rglob("*") if f.is_file())} ficheiros, {size // 1024} KB')
 

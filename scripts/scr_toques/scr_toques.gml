@@ -14,8 +14,8 @@ function fd_button_on(name) {
 
 function fd_button_at(name) {
 	switch (name) {
-		case "store": return [164, 34 + SAFE];
-		case "sound": return [164, 83 + SAFE];
+		case "store": return [178, 34 + SAFE];
+		case "sound": return [178, 69 + SAFE];
 		case "exit": return [26, TOP + 26];
 		case "previous": return [44, TOP + 217];
 		case "next": return [128, TOP + 217];
@@ -33,8 +33,10 @@ function fd_button_at(name) {
 
 function fd_button_art(name) {
 	switch (name) {
-		case "store": case "shop": return ["store", 0];
-		case "sound": case "mute": return ["sound", SV.sound ? 0 : 2];
+		case "store": return ["store_small", 0];
+		case "shop": return ["store", 0];
+		case "sound": return ["sound_small", SV.sound ? 0 : 2];
+		case "mute": return ["sound", SV.sound ? 0 : 2];
 		case "exit": return ["exit", 0];
 		case "previous": return ["previous", 0];
 		case "next": return ["next", 0];
@@ -69,8 +71,9 @@ function fd_button_under(px, py) {
 		if (!fd_button_on(name)) continue;
 		var at = fd_button_at(name);
 		var a = fd_art("button_" + fd_button_art(name)[0]);
-		// A pausa desenha-se pequena, mas responde ao dedo numa área maior à volta
-		var pad = name == "pause" ? 12 : 0;
+		// Os botões pequenos respondem ao dedo numa área maior do que o desenho. A pausa mais ainda: a meio
+		// da partida, um toque que falha por pouco tem de contar
+		var pad = name == "pause" ? 18 : ((name == "store" || name == "sound") ? 6 : 0);
 		if (px > at[0] - 2 - pad && px < at[0] + a.w + 2 + pad && py > at[1] - 3 - pad && py < at[1] + a.h + 3 + pad) return name;
 	}
 	return "";

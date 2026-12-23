@@ -1,6 +1,6 @@
 // Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.
 
-#macro VERSION 3
+#macro VERSION 4
 
 function fd_art_init() {
 	global.art = {};
@@ -19,7 +19,9 @@ function fd_art_init() {
 	fd_art_add("button_previous", spr_button_previous);
 	fd_art_add("button_resume", spr_button_resume);
 	fd_art_add("button_sound", spr_button_sound);
+	fd_art_add("button_sound_small", spr_button_sound_small);
 	fd_art_add("button_store", spr_button_store);
+	fd_art_add("button_store_small", spr_button_store_small);
 	fd_art_add("coin", spr_coin);
 	fd_art_add("count", spr_count);
 	fd_art_add("crow", spr_crow);
@@ -46,6 +48,7 @@ function fd_art_init() {
 	fd_art_add("label_coins", spr_label_coins);
 	fd_art_add("label_points", spr_label_points);
 	fd_art_add("label_record", spr_label_record);
+	fd_art_add("label_version", spr_label_version);
 	fd_art_add("logo", spr_logo);
 	fd_art_add("magnet", spr_magnet);
 	fd_art_add("medal", spr_medal);

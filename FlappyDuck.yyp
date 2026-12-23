@@ -332,8 +332,20 @@
     },
     {
       "id": {
+        "name": "spr_button_sound_small",
+        "path": "sprites/spr_button_sound_small/spr_button_sound_small.yy",
+      },
+    },
+    {
+      "id": {
         "name": "spr_button_store",
         "path": "sprites/spr_button_store/spr_button_store.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_button_store_small",
+        "path": "sprites/spr_button_store_small/spr_button_store_small.yy",
       },
     },
     {
@@ -490,6 +502,12 @@
       "id": {
         "name": "spr_label_record",
         "path": "sprites/spr_label_record/spr_label_record.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_label_version",
+        "path": "sprites/spr_label_version/spr_label_version.yy",
       },
     },
     {
