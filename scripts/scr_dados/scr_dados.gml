@@ -24,6 +24,9 @@
 #macro VIEW_H global.view_h  // altura visível, em pixels do jogo
 
 function fd_init() {
+	// Em ecrãs de toque o GameMaker conta dois toques seguidos como um clique do botão direito: o segundo
+	// toque não chegava ao jogo como toque. Desligado, cada toque é um toque
+	device_mouse_dbclick_enable(false);
 	// Cada pato: desenho, preço, a cor das penas que solta ao bater e a linha onde começa a cabeça
 	// ou o chapéu. A posição na lista é o que fica guardado no progresso, por isso os novos entram
 	// sempre no fim; a loja é que os põe por preço.

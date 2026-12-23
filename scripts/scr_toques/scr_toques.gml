@@ -149,6 +149,9 @@ function fd_input() {
 		var px = (device_mouse_x_to_gui(0) - global.ox) / global.css;
 		var py = (device_mouse_y_to_gui(0) - global.oy) / global.css;
 		if (device_mouse_check_button_pressed(0, mb_left)) fd_pointer_down(px, py);
+		// Um segundo dedo, com o primeiro ainda pousado, só bate as asas: quem joga com os dois polegares
+		// pousa um antes de levantar o outro
+		for (var d = 1; d < 5; d++) if (device_mouse_check_button_pressed(d, mb_left)) fd_press();
 		if (is_struct(global.down)) {
 			if (device_mouse_check_button(0, mb_left)) fd_pointer_move(px, py);
 			else fd_pointer_up(px, py);

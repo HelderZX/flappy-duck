@@ -1,6 +1,6 @@
 // Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.
 
-#macro VERSION 4
+#macro VERSION 5
 
 function fd_art_init() {
 	global.art = {};
