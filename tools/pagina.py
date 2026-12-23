@@ -65,6 +65,11 @@ def build(out):
     code, waits = re.subn(r'if\((\w+)>4\)\{setTimeout\(function\(\)\{if\(window\.(\w+)\)\{window\.\2\((\w+)\)\}else\s*\{\}\},\1\)\}',
                           r'if(\1>4){var zzDue=Date.now()+\1;window.\2(function zzWait(t){if(Date.now()>=zzDue-3){\3(t)}else{window.\2(zzWait)}})}', code)
     assert waits == 1, 'o motor exportado mudou a forma de esperar pelo passo seguinte'
+    # Ao criar um som a partir de dados, o motor tira 1 a cada amostra, o que só está certo para dados de 8 bits
+    # sem sinal. Os nossos são de 16 bits com sinal: a onda ficava toda abaixo de zero e cortada a meio, com um
+    # estalo no princípio e no fim de cada som. Com 16 bits não se tira nada.
+    code, sounds = re.subn(r'(\[\w+\]=\(\w+\(\w+,\w+\)/(\w+)\))-1\.0', r'\1-(\2===32768?0:1.0)', code)
+    assert sounds == 1, 'o motor exportado mudou a forma de criar sons a partir de dados'
     for script in sorted((out / 'html5game').glob('tph_*.js')):
         named = f'{script.stem}.{hashlib.md5(script.read_bytes()).hexdigest()[:10]}.js'
         assert code.count(f'"{script.name}"') == 1, 'o jogo exportado não carrega ' + script.name
