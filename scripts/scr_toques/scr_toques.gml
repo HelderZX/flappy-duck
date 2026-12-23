@@ -20,7 +20,7 @@ function fd_button_at(name) {
 		case "previous": return [44, TOP + 217];
 		case "next": return [128, TOP + 217];
 		case "buy": return [44, TOP + 296];
-		case "pause": return [166, SAFE + 6];
+		case "pause": return [180, SAFE + 6];
 		case "leave": return [16, fd_pause_top() + 60];
 		case "resume": return [66, fd_pause_top() + 60];
 		case "mute": return [156, fd_pause_top() + 60];
@@ -69,7 +69,9 @@ function fd_button_under(px, py) {
 		if (!fd_button_on(name)) continue;
 		var at = fd_button_at(name);
 		var a = fd_art("button_" + fd_button_art(name)[0]);
-		if (px > at[0] - 2 && px < at[0] + a.w + 2 && py > at[1] - 3 && py < at[1] + a.h + 3) return name;
+		// A pausa desenha-se pequena, mas responde ao dedo numa área maior à volta
+		var pad = name == "pause" ? 12 : 0;
+		if (px > at[0] - 2 - pad && px < at[0] + a.w + 2 + pad && py > at[1] - 3 - pad && py < at[1] + a.h + 3 + pad) return name;
 	}
 	return "";
 }

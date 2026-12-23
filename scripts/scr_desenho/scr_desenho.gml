@@ -12,9 +12,9 @@ function fd_draw(name, i, dx, dy) {
 }
 
 // Um pedaço de um desenho, esticado: serve para prolongar o que o original cortava em 384
-function fd_piece(name, px, py, pw, ph, dx, dy, w, h) {
+function fd_piece(name, px, py, pw, ph, dx, dy, w, h, i = 0) {
 	if (w <= 0 || h <= 0) return;
-	draw_sprite_part_ext(fd_art(name).spr, 0, px, py, pw, ph, fd_snap(dx + global.sx), fd_snap(dy + global.sy), w / pw, h / ph, c_white, global.alpha);
+	draw_sprite_part_ext(fd_art(name).spr, i, px, py, pw, ph, fd_snap(dx + global.sx), fd_snap(dy + global.sy), w / pw, h / ph, c_white, global.alpha);
 }
 
 function fd_rect(dx, dy, w, h, color, alpha) {
@@ -82,14 +82,18 @@ function fd_points_board() {
 function fd_power_board() {
 	var p = G.boost;
 	if (!is_struct(p) || G.dead) return;
-	var bx = 85;
+	var bx = 76;
 	if (p.left < 90 && global.frame mod 16 < 6) return;
-	fd_piece("board_points", 0, 0, 64, 4, bx, 0, 64, SAFE);
-	fd_draw("board_points", 0, bx, SAFE);
+	// A tabuleta larga da pontuação, com o verde esticado 16 pixels para baixo: cabe o desenho com folga
+	// à volta e, por baixo dele, a barra do tempo
+	fd_piece("board_points", 0, 0, 64, 4, bx, 0, 64, SAFE, 6);
+	fd_piece("board_points", 0, 0, 64, 23, bx, SAFE, 64, 23, 6);
+	fd_piece("board_points", 0, 23, 64, 1, bx, SAFE + 23, 64, 16, 6);
+	fd_piece("board_points", 0, 23, 64, 25, bx, SAFE + 39, 64, 25, 6);
 	var a = fd_art(p.name);
-	fd_draw(p.name, 0, bx + 33 - ceil(a.w / 2), SAFE + 23 - floor(a.h / 2));
-	fd_rect(bx + 20, SAFE + 42, 26, 5, fd_rgb(0x131313), 1);
-	fd_rect(bx + 21, SAFE + 43, ceil(24 * p.left / p.total), 3, fd_rgb(0xffc825), 1);
+	fd_draw(p.name, 0, bx + 32 - floor(a.w / 2), SAFE + 15 + floor((25 - a.h) / 2));
+	fd_rect(bx + 15, SAFE + 43, 34, 5, fd_rgb(0x131313), 1);
+	fd_rect(bx + 16, SAFE + 44, ceil(32 * p.left / p.total), 3, fd_rgb(0xffc825), 1);
 }
 
 function fd_blink(name, dy) {
@@ -268,9 +272,7 @@ function fd_draw_end() {
 
 // A contagem antes de a partida arrancar e ao voltar da pausa: só o número, sem tabuleta
 function fd_draw_count() {
-	// três vezes maior do que na tabuleta, ao centro, para se ler sozinho sobre o céu
-	var a = fd_art("count");
-	draw_sprite_ext(a.spr, clamp(ceil(G.resuming / G.per) - 1, 0, a.n - 1), fd_snap(W / 2 - a.w * 1.5 + global.sx), fd_snap(fd_pause_top() + global.sy), 3, 3, 0, c_white, global.alpha);
+	fd_draw("count", max(0, ceil(G.resuming / G.per) - 1), W / 2 - 15, fd_pause_top());
 }
 
 function fd_draw_pause() {

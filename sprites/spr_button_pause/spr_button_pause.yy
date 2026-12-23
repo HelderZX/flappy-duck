@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_button_pause",
   "bboxMode": 0,
-  "bbox_bottom": 42,
+  "bbox_bottom": 29,
   "bbox_left": 0,
-  "bbox_right": 43,
+  "bbox_right": 29,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -29,7 +29,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 43,
+  "height": 30,
   "HTile": false,
   "layers": [
     {
@@ -172,5 +172,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 44,
+  "width": 30,
 }
