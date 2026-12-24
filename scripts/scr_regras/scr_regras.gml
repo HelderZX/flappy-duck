@@ -24,7 +24,8 @@ function fd_new_game() {
 		playing: false, dead: false, deadFor: 0, paused: true, resuming: START_COUNT * 3, per: START_COUNT, back: BACK,
 		vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: 0, nextSway: 0, count: 0, notes: [], label: undefined,
 		items: [], crows: [], boost: undefined, shield: false, safe: 0, slow: 1,
-		freeze: 0, flash: 0, bump: 0, sky: 0, skyFade: 0,
+		freeze: 0, flash: 0, bump: 0, first: MENU.sky, sky: MENU.sky, skyFade: 0, // começa com o céu do menu
+		intro: INTRO, slid: 0, // só quem vem do menu faz o voo do tronco
 		coinBoard: undefined, shake: undefined, oldRecord: SV.record, earned: 0, fin: 0,
 	};
 	G.nextY = fd_next_gap(-88, 2, false);
@@ -105,7 +106,7 @@ function fd_start() {
 
 function fd_flap() {
 	var g = G;
-	if (g.dead || g.sinceFlap < 10) return;
+	if (g.dead || g.sinceFlap < 10 || g.intro < INTRO) return;
 	if (!g.playing) fd_start();
 	g.sinceFlap = 0;
 	g.vsp = -3.5;
@@ -138,7 +139,7 @@ function fd_step_game() {
 	var pace = g.dead ? 1 : 0.2 + 0.8 * ease * ease * (3 - 2 * ease);
 	if (g.flash > 0) g.flash--;
 	if (g.bump > 0) g.bump--;
-	var sky = floor(g.points / SKY_EVERY) mod array_length(global.skies);
+	var sky = (g.first + floor(g.points / SKY_EVERY)) mod array_length(global.skies);
 	if (sky != g.sky) {
 		g.skyFade++;
 		if (g.skyFade >= 120) { g.sky = sky; g.skyFade = 0; }
@@ -157,8 +158,11 @@ function fd_step_game() {
 		g.label.left--;
 		if (g.label.left <= 0) g.label = undefined;
 	}
-	if (g.wait > 0) {
+	if (g.wait > 0 && g.slid > 0 && g.wing < 0) g.wing = 0; // a voar enquanto espera
+	if (g.intro < INTRO) fd_step_intro();
+	else if (g.wait > 0) {
 		g.wait--;
+		if (g.slid > 0 && g.wait > 0 && g.wait mod COUNT == 0) fd_sound("tap");
 		if (g.wait == 0) fd_start();
 	}
 
@@ -224,7 +228,7 @@ function fd_step_game() {
 		}
 	} else if (g.dead) g.vel = lerp(g.vel, 0, 0.1);
 
-	global.scroll += g.vel / 2;
+	if (g.intro >= INTRO) global.scroll += g.vel / 2;
 
 	// Caixa de colisão do pato
 	var bl = DUCK_X - 9, br = DUCK_X + 10, bt = g.y - 8, bb = g.y + 10;

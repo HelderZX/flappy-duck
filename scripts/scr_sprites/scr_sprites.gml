@@ -17,7 +17,6 @@ function fd_art_init() {
 	fd_art_add("button_home", spr_button_home);
 	fd_art_add("button_next", spr_button_next);
 	fd_art_add("button_pause", spr_button_pause);
-	fd_art_add("button_play", spr_button_play);
 	fd_art_add("button_previous", spr_button_previous);
 	fd_art_add("button_resume", spr_button_resume);
 	fd_art_add("button_sound", spr_button_sound);

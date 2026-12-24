@@ -37,13 +37,13 @@ function fd_number_ending(n, right, dy) {
 	fd_number("numbers2", n, right - (fd_digits(n) * 8 - 1) / 2, dy, 1);
 }
 
-function fd_background(name) {
+function fd_background(name, dy = 0) {
 	var w = fd_art(name).w;
-	for (var dx = -(global.scroll mod w); dx < W; dx += w) fd_draw(name, 0, dx, TOP);
+	for (var dx = -(global.scroll mod w); dx < W; dx += w) fd_draw(name, 0, dx, TOP + dy);
 	// Acima e abaixo do desenho continua a cor da primeira e da última linha
 	var edges = global.edges[$ name];
-	fd_rect(0, 0, W, TOP, fd_rgb(edges[0]), global.alpha);
-	fd_rect(0, TOP + H, W, VIEW_H, fd_rgb(edges[1]), global.alpha);
+	fd_rect(0, 0, W, TOP + dy, fd_rgb(edges[0]), global.alpha);
+	fd_rect(0, TOP + H + dy, W, VIEW_H, fd_rgb(edges[1]), global.alpha);
 }
 
 function fd_trunk_up(tx, ty) {
@@ -63,12 +63,12 @@ function fd_board_for(n, frames) {
 	return frames[min(array_length(frames), fd_digits(n)) - 1];
 }
 
-function fd_points_board() {
+function fd_points_board(dy = 0) {
 	var g = G;
 	// Os cordões chegam ao topo do ecrã
-	fd_piece("board_points", 0, 0, 64, 4, 8, 0, 64, SAFE);
-	fd_draw("board_points", fd_board_for(g.points, [0, 6, 12]), 8, SAFE);
-	fd_number("numbers", g.points, 40, SAFE + 15 - (g.bump > 4 ? 2 : (g.bump > 0 ? 1 : 0)), 3);
+	fd_piece("board_points", 0, 0, 64, 4, 8, 0, 64, SAFE + dy);
+	fd_draw("board_points", fd_board_for(g.points, [0, 6, 12]), 8, SAFE + dy);
+	fd_number("numbers", g.points, 40, SAFE + dy + 15 - (g.bump > 4 ? 2 : (g.bump > 0 ? 1 : 0)), 3);
 }
 
 // Tabuleta à direita com o poder em uso e o tempo que lhe resta
@@ -114,8 +114,21 @@ function fd_draw_duck() {
 	if (g.shield) fd_draw("bubble", 0, DUCK_X - 21, TOP + g.y + hover - 21);
 }
 
+function fd_draw_bits() {
+	var g = G;
+	for (var i = 0; i < array_length(g.bits); i++) {
+		var b = g.bits[i];
+		fd_rect(floor(b.x), TOP + floor(b.y), b.wide, b.wide > 1 ? 2 : 1, b.color, 1);
+	}
+}
+
 function fd_draw_game() {
 	var g = G;
+	if (g.intro < INTRO) {
+		fd_draw_intro();
+		if (g.paused) { if (g.resuming > 0) fd_draw_count(); else fd_draw_pause(); }
+		return;
+	}
 	if (is_struct(g.shake)) {
 		global.sx = random(1) < 0.5 ? -g.shake.size : g.shake.size;
 		global.sy = random(1) < 0.5 ? -g.shake.size : g.shake.size;
@@ -124,7 +137,7 @@ function fd_draw_game() {
 	fd_background(skies[g.sky]);
 	if (g.skyFade > 0) {
 		global.alpha = g.skyFade / 120;
-		fd_background(skies[floor(g.points / SKY_EVERY) mod array_length(skies)]);
+		fd_background(skies[(g.first + floor(g.points / SKY_EVERY)) mod array_length(skies)]);
 		global.alpha = 1;
 	}
 
@@ -147,10 +160,7 @@ function fd_draw_game() {
 	var crow = skies[g.sky] == "sky_night" ? "crow_night" : "crow";
 	var wings = [0, 1, 2, 1];
 	for (var i = 0; i < array_length(g.crows); i++) fd_draw(crow, wings[floor(g.crows[i].t) mod 4], g.crows[i].x - 21, TOP + g.crows[i].y - 22);
-	for (var i = 0; i < array_length(g.bits); i++) {
-		var b = g.bits[i];
-		fd_rect(floor(b.x), TOP + floor(b.y), b.wide, b.wide > 1 ? 2 : 1, b.color, 1);
-	}
+	fd_draw_bits();
 	// Moedas ganhas de uma vez, a subir
 	for (var i = 0; i < array_length(g.notes); i++) {
 		var n = g.notes[i];
@@ -175,6 +185,8 @@ function fd_draw_game() {
 	}
 	if (!g.paused) {
 		fd_button("pause", 0);
+		// Vindo do menu, a contagem passa com o pato já a voar
+		if (g.wait > 0 && g.slid > 0) fd_draw("count", clamp(ceil(g.wait / COUNT) - 1, 0, 2), W / 2 - 15, fd_pause_top());
 	}
 	else if (g.resuming > 0) fd_draw_count();
 	else fd_draw_pause();

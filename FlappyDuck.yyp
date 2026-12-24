@@ -326,12 +326,6 @@
     },
     {
       "id": {
-        "name": "spr_button_play",
-        "path": "sprites/spr_button_play/spr_button_play.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_button_previous",
         "path": "sprites/spr_button_previous/spr_button_previous.yy",
       },

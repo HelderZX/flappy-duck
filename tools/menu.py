@@ -1,4 +1,4 @@
-"""Os desenhos do menu inicial: as placas do recorde e das moedas, o botão Jogar, o lago e os patos a nadar.
+"""Os desenhos do menu inicial: as placas do recorde e das moedas, o lago e os patos a nadar.
 
 Não há ficheiros guardados: `tools/gamemaker.py` chama `drawings()` e faz os sprites a partir daqui. Os patos
 a nadar saem dos patos do jogo, por isso um pato novo aparece no lago sem se desenhar mais nada.
@@ -36,7 +36,7 @@ class Canvas:
                     self.put(x + i, y + j, colors[c])
 
 
-# ---------- Placas e botão ----------
+# ---------- Placas ----------
 
 def signs(icon):
     """Uma placa com a moldura prateada inteira e o desenho à esquerda; um quadro por número de algarismos."""
@@ -64,30 +64,11 @@ def signs(icon):
     return out
 
 
-def play_button(art):
-    """O botão Jogar com a face dourada."""
-    gold = {'#92a1b9': '#ffc825', '#c7cfdd': '#ffeb57', '#657392': '#ed7614', '#7986a4': '#ffa214', '#7886a4': '#ffa214'}
-    out = []
-    for i, frame in enumerate(art('button_again')):
-        im = frame.copy()
-        px = im.load()
-        for y in range(im.height):
-            for x in range(im.width):
-                r, g, b, a = px[x, y]
-                if a and b > r + 12 and b > 90:
-                    c = '#%02x%02x%02x' % (r, g, b)
-                    if c not in gold:
-                        gold[c] = '#ffa214'
-                    px[x, y] = rgb('#ffa214' if i and c == '#92a1b9' else gold[c])
-        out.append(im)
-    return out
-
-
 # ---------- Lago ----------
 
 VIEW = (60, 36)       # o canto do fundo que o menu mostra: o mesmo que MENU_X e MENU_Y no jogo
 SHORE = 262           # linha da margem
-LAKE = (216, 196)     # chega ao fundo do ecrã mais comprido
+LAKE = (300, 196)     # chega ao fundo do ecrã mais comprido, com largura para deslizar no arranque da partida
 SKIES = [('wallpaper01', '#0a4a72', '#5fb4d9'), ('sky_dusk', '#3a2a58', '#f0a070'),
          ('sky_night', '#0a1a40', '#6f86c8'), ('sky_dawn', '#4a5c8c', '#f2c8c4')]
 
@@ -118,7 +99,7 @@ def lake(wall, deep, light):
                 if top + j < h:
                     px[x, top + j] = c
     # Riscos de luz: curtos e juntos ao fundo, compridos e soltos à frente
-    for _ in range(86):
+    for _ in range(120):
         y = int(rnd.random() ** 1.3 * h)
         size = 3 + rnd.randint(0, 5) + y // 14
         x = rnd.randint(-size, w)
@@ -228,7 +209,7 @@ def lily(flower):
 def drawings(art, ducks):
     """Todos os desenhos do menu. `art(nome)` devolve os quadros de um desenho do jogo."""
     out = {
-        'board_home_record': signs(art('new_record')[0]), 'board_home_coins': signs(art('coin')[0]), 'button_play': play_button(art),
+        'board_home_record': signs(art('new_record')[0]), 'board_home_coins': signs(art('coin')[0]),
         'lake': [lake(art(name)[0], deep, light) for name, deep, light in SKIES],
         'reeds': [reeds()], 'lily': [lily(False), lily(True)],
     }

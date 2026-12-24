@@ -1,4 +1,4 @@
-// O menu inicial: o pato escolhido em cima de um tronco e, no lago, os outros patos já comprados.
+// O menu inicial e o voo que o liga à partida: o pato escolhido em cima de um tronco e, no lago, os outros patos já comprados.
 // Os desenhos são feitos em tools/menu.py.
 
 #macro MENU global.menu
@@ -6,13 +6,16 @@
 #macro MENU_Y 36
 #macro SHORE 262         // linha da margem do lago
 #macro PERCH 206         // topo do tronco onde está o pato
-#macro TAKEOFF 22        // passos entre o toque em Jogar e a cortina
+#macro INTRO 75          // passos do voo do tronco até ao sítio de jogo
+#macro LEFT_ON 108       // onde está o pato no menu
+#macro PERCHED 198       // altura do pato lá em cima
 
 function fd_new_menu() {
 	MENU = {
-		sky: fd_menu_sky(), fly: -1, x: 0, y: 0, vsp: 0, wing: -1, rest: 90, bits: [],
+		sky: fd_menu_sky(), wing: -1, rest: 90,
 		crow: undefined, crowIn: 300, swimmers: [], brood: { x: 70, dir: 1 },
 	};
+	global.scroll = MENU_X;
 	var from = [150, 52, 104];
 	for (var i = 0; i < 3; i++) {
 		array_push(MENU.swimmers, { n: -1, x: 0, dir: 1, pace: 0.1, wait: 0 });
@@ -48,22 +51,45 @@ function fd_swim_in(i) {
 	s.wait = 60 + floor(fd_random() * 240);
 }
 
-// Jogar: o pato levanta voo do tronco e só depois passa a cortina
+// Jogar: o pato levanta voo do tronco e a partida começa ali mesmo, sem mudar de ecrã
 function fd_play() {
-	if (MENU.fly >= 0 || is_struct(global.transition)) return;
-	MENU.fly = 0;
-	fd_menu_flap();
-	var colors = global.ducks[SV.skin].feathers;
-	for (var i = 0; i < 9; i++) {
-		array_push(MENU.bits, { x: fd_random() * 16 - 8, y: 4, vx: fd_random() * 2 - 1.2, vy: -fd_random() * 1.4, life: 30 + fd_random() * 20,
-			color: fd_rgb(colors[i mod array_length(colors)]) });
-	}
+	if (is_struct(global.transition)) return;
+	var scroll = global.scroll;
+	fd_new_game();
+	global.scroll = scroll;
+	G.paused = false;
+	G.resuming = 0;
+	G.intro = 0;
+	G.wait = COUNT * 3;
+	G.wing = 0;
+	fd_burst(LEFT_ON, PERCHED, 9, global.ducks[SV.skin].feathers, 1.6, 0.015);
+	fd_sound("flap");
 }
 
-function fd_menu_flap() {
-	MENU.vsp = -3.3;
-	MENU.wing = 0;
-	fd_sound("flap");
+// 0 no menu, 1 já em jogo; arranca e chega devagar
+function fd_intro_ease() {
+	var t = G.intro / INTRO;
+	return t * t * (3 - 2 * t);
+}
+
+function fd_step_intro() {
+	var g = G;
+	fd_step_menu();
+	g.intro++;
+	g.vel = 2 * fd_intro_ease();
+	g.slid += g.vel;
+	global.scroll += g.vel / 2;
+	if (g.intro == 24) fd_sound("flap");
+	if (g.intro == INTRO) fd_sound("tap");
+}
+
+// O caminho do pato: salta para a frente, sobe em arco e deixa-se apanhar pela câmara
+function fd_intro_path(t) {
+	var k = 1 - (1 - t) * (1 - t);
+	k = lerp(k, t * t * (3 - 2 * t), 0.5);
+	var i = 1 - k;
+	var a = i * i * i, b = 3 * i * i * k, c = 3 * i * k * k, d = k * k * k;
+	return [a * LEFT_ON + b * 150 + c * 80 + d * DUCK_X, a * PERCHED + b * 130 + c * 130 + d * 200];
 }
 
 function fd_step_menu() {
@@ -72,23 +98,9 @@ function fd_step_menu() {
 		m.wing += 1 / 3;
 		if (m.wing > 9) m.wing = -1;
 	}
-	if (m.fly >= 0) {
-		m.fly++;
-		m.vsp += 0.2;
-		m.x += 0.5 + m.fly * 0.05;
-		m.y += m.vsp;
-		if (m.fly mod 18 == 0) fd_menu_flap();
-		if (m.fly == TAKEOFF) fd_go_to(fd_new_game);
-	} else {
-		// Sentado, sacode as asas de vez em quando
-		m.rest--;
-		if (m.rest <= 0) { m.wing = 0; m.rest = 200 + floor(fd_random() * 240); }
-	}
-	for (var i = array_length(m.bits) - 1; i >= 0; i--) {
-		var b = m.bits[i];
-		b.x += b.vx; b.y += b.vy; b.vy += 0.03; b.vx *= 0.96; b.life--;
-		if (b.life <= 0) array_delete(m.bits, i, 1);
-	}
+	// Pousado, sacode as asas de vez em quando
+	m.rest--;
+	if (m.rest <= 0) { m.wing = 0; m.rest = 200 + floor(fd_random() * 240); }
 	for (var i = 0; i < array_length(m.swimmers); i++) {
 		var s = m.swimmers[i];
 		if (s.wait > 0 && (s.x < -25 || s.x > W + 25)) { s.wait--; continue; }
@@ -118,68 +130,82 @@ function fd_draw_swimmer(name, cx, water, dir, beat) {
 	fd_draw(name, (floor(global.frame / 26 + beat) mod 2) + (dir < 0 ? 2 : 0), cx - floor(a.w / 2), water - (a.h - 12) + bob);
 }
 
-function fd_draw_lake() {
+// slid: quanto o mundo já andou para a esquerda; sink: quanto o lago já desceu
+function fd_draw_lake(slid, sink) {
 	var m = MENU;
-	var shore = TOP + SHORE;
-	var deep = fd_menu_row() - shore;
-	fd_draw("lake", m.sky, 0, shore);
-	fd_draw("reeds", 0, 5, shore - 15);
-	fd_draw("reeds", 0, 197, shore - 12);
-	fd_draw("lily", 1, 180, shore + deep * 0.3 - 6);
+	var shore = TOP + SHORE + sink;
+	var deep = fd_menu_row() - TOP - SHORE;
+	fd_draw("lake", m.sky, -slid, shore);
+	fd_draw("reeds", 0, 5 - slid, shore - 15);
+	fd_draw("reeds", 0, 197 - slid, shore - 12);
+	fd_draw("lily", 1, 180 - slid, shore + deep * 0.3 - 6);
 	// O tronco do pato escolhido, cortado na linha de água
 	var wet = shore + fd_round(deep * 0.2);
-	var tall = wet - TOP - PERCH;
-	fd_piece("trunk_down", 0, 0, 48, tall, 84, TOP + PERCH, 48, tall);
-	fd_rect(92, wet, 32, 1, fd_rgb(0xbfe3f2), 0.8);
-	fd_rect(97, wet + 2, 22, 1, fd_rgb(0xbfe3f2), 0.4);
+	var tall = SHORE - PERCH + fd_round(deep * 0.2);
+	fd_piece("trunk_down", 0, 0, 48, tall, LEFT_ON - 24 - slid, wet - tall, 48, tall);
+	fd_rect(LEFT_ON - 16 - slid, wet, 32, 1, fd_rgb(0xbfe3f2), 0.8);
+	fd_rect(LEFT_ON - 11 - slid, wet + 2, 22, 1, fd_rgb(0xbfe3f2), 0.4);
 	// Do fundo para a frente, para os de trás ficarem tapados pelos da frente
 	var at = [0.36, 0.6, 0.78];
 	for (var i = 0; i < 3; i++) {
 		var s = m.swimmers[i];
-		if (s.n >= 0) fd_draw_swimmer("swim_" + global.ducks[s.n].sprite, s.x, shore + fd_round(deep * at[i]), s.dir, i);
+		if (s.n >= 0) fd_draw_swimmer("swim_" + global.ducks[s.n].sprite, s.x - slid, shore + fd_round(deep * at[i]), s.dir, i);
 	}
-	fd_draw("lily", 0, 16, shore + deep * 0.72);
-	for (var i = 0; i < 3; i++) fd_draw_swimmer("swim_duckling", m.brood.x - m.brood.dir * i * 15, shore + fd_round(deep * 0.9), m.brood.dir, i * 0.7);
+	fd_draw("lily", 0, 16 - slid, shore + deep * 0.72);
+	for (var i = 0; i < 3; i++) fd_draw_swimmer("swim_duckling", m.brood.x - m.brood.dir * i * 15 - slid, shore + fd_round(deep * 0.9), m.brood.dir, i * 0.7);
 }
 
-function fd_draw_home() {
+// O menu todo menos o pato. away vai de 0 a 1 no arranque da partida: a câmara sobe, o lago fica para
+// baixo e o resto sai pelo lado mais perto
+function fd_draw_menu(away, slid) {
 	var m = MENU;
 	var sky = global.skies[m.sky];
-	fd_rect(0, 0, W, TOP, fd_rgb(global.edges[$ sky][0]), 1);
-	fd_draw(sky, 0, -MENU_X, TOP - MENU_Y);
+	fd_background(sky, -MENU_Y * (1 - away));
 	if (is_struct(m.crow)) {
 		var wings = [0, 1, 2, 1];
-		fd_draw(sky == "sky_night" ? "crow_night" : "crow", wings[floor(m.crow.t) mod 4], m.crow.x - 21, TOP + m.crow.y - 22 + sin(m.crow.t / 3) * 4);
+		fd_draw(sky == "sky_night" ? "crow_night" : "crow", wings[floor(m.crow.t) mod 4], m.crow.x - 21 - slid, TOP + m.crow.y - 22 + sin(m.crow.t / 3) * 4);
 	}
-	fd_draw_lake();
+	fd_draw_lake(slid, away * (VIEW_H - TOP - PERCH + 4));
+	fd_draw("logo", 0, 48, TOP + 48 + sin(global.frame / 45) * 3 - away * (TOP + 124));
 
-	fd_draw("logo", 0, 48, TOP + 48 + sin(global.frame / 45) * 3);
-
-	if (SV.record > 0) fd_draw_sign("board_home_record", SV.record, 8);
-	if (SV.coins > 0) {
-		var digits = fd_digits(SV.coins);
-		fd_draw_sign("board_home_coins", SV.coins, W - 8 - fd_art("board_home_coins").w + (4 - digits) * 8);
-	}
-	fd_button("sound", 0);
-	fd_button("play", 0);
-	fd_button("store", 0);
+	var out = min(1, away * 2);
+	if (SV.record > 0) fd_draw_sign("board_home_record", SV.record, 8, -out * (SAFE + 36));
+	if (SV.coins > 0) fd_draw_sign("board_home_coins", SV.coins, W - 8 - fd_art("board_home_coins").w + (4 - fd_digits(SV.coins)) * 8, -out * (SAFE + 36));
+	fd_button("sound", out * 66);
+	fd_button("play", out * 66);
+	fd_button("store", out * 66);
 	// O número da versão, para se ver logo se o jogo instalado é o último
 	var pre = fd_art("label_version").w + 1;
 	var wide = pre + string_length(string(VERSION)) * 8 - 1;
 	var left = fd_round((W - wide) / 2);
-	fd_draw("label_version", 0, left, VIEW_H - 15);
-	fd_number("numbers2", VERSION, left + pre + (wide - pre) / 2, VIEW_H - 15, 1);
-	for (var i = 0; i < array_length(m.bits); i++) {
-		var b = m.bits[i];
-		fd_rect(floor(108 + b.x), floor(TOP + PERCH - 8 + b.y), 3, 2, b.color, 1);
-	}
-	fd_duck(SV.skin, m.wing < 0 ? 0 : m.wing, 108 + m.x, TOP + PERCH - 8 + m.y, 1, m.fly < 0 ? 0 : clamp(-m.vsp * 5, -10, 15));
+	fd_draw("label_version", 0, left, VIEW_H - 15 + out * 66);
+	fd_number("numbers2", VERSION, left + pre + (wide - pre) / 2, VIEW_H - 15 + out * 66, 1);
+}
+
+function fd_draw_home() {
+	fd_draw_menu(0, 0);
+	fd_duck(SV.skin, MENU.wing < 0 ? 0 : MENU.wing, LEFT_ON, TOP + PERCHED, 1, 0);
+}
+
+function fd_draw_intro() {
+	var g = G;
+	var t = g.intro / INTRO;
+	var away = fd_intro_ease();
+	fd_draw_menu(away, g.slid);
+	fd_draw_bits();
+	var at = fd_intro_path(t);
+	var next = fd_intro_path(min(1, t + 0.02));
+	var hover = sin(global.frame / 8) * 2 * t;
+	fd_duck(SV.skin, g.wing < 0 ? 0 : g.wing, at[0], TOP + at[1] + hover, 1, clamp((at[1] - next[1]) * 6, -10, 15));
+	var come = -60 * (1 - max(0, away * 2 - 1));
+	fd_points_board(come);
+	if (!g.paused) fd_draw("button_pause", 0, fd_button_at("pause")[0], fd_button_at("pause")[1] + come);
 }
 
 // Os quadros têm todos a largura do de quatro algarismos, com a placa encostada à esquerda
-function fd_draw_sign(name, n, dx) {
+function fd_draw_sign(name, n, dx, dy) {
 	var digits = fd_digits(n);
-	fd_draw(name, digits - 1, dx, SAFE + 8);
+	fd_draw(name, digits - 1, dx, SAFE + 8 + dy);
 	var right = dx + fd_art(name).w - (4 - digits) * 8 - 8;
-	fd_number_ending(n, right, SAFE + 15);
+	fd_number_ending(n, right, SAFE + 15 + dy);
 }

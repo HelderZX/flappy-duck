@@ -3,9 +3,9 @@
 // Onde está cada botão, em que ecrã, que desenho usa e o que faz
 function fd_button_on(name) {
 	switch (name) {
-		case "play": case "store": case "sound": return global.screen == "home" && MENU.fly < 0;
+		case "play": case "store": case "sound": return global.screen == "home";
 		case "exit": case "previous": case "next": case "buy": return global.screen == "shop";
-		case "pause": return global.screen == "game" && !G.dead && !G.paused;
+		case "pause": return global.screen == "game" && !G.dead && !G.paused && G.intro >= INTRO;
 		case "leave": case "resume": case "mute": return fd_on_break();
 		case "home": case "again": case "shop": return global.screen == "game" && fd_is_over();
 	}
@@ -34,7 +34,7 @@ function fd_button_at(name) {
 
 function fd_button_art(name) {
 	switch (name) {
-		case "play": return ["play", 0];
+		case "play": return ["again", 0];
 		case "store": return ["store_small", 0];
 		case "shop": return ["store", 0];
 		case "sound": return ["sound_small", SV.sound ? 0 : 2];

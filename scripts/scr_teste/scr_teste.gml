@@ -79,7 +79,7 @@ function fd_test_step() {
 		for (var k = 0; k < 4; k++) { MENU.sky = k; fd_test_shot(hours[k]); }
 		MENU.sky = 0;
 		fd_play();
-		repeat (12) fd_step_menu();
+		repeat (30) fd_step();
 		fd_test_shot("descolagem");
 	}
 	if (n == 21) fd_new_game();
