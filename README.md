@@ -12,7 +12,7 @@ A Flappy Bird-style game built with GameMaker Studio. Guide your duck through ob
 - Power-ups: shield, magnet, slow motion and double coins
 - Land on a nest to collect the egg, worth 3 coins
 - Bronze, silver and gold medals at 10, 25 and 50 points
-- Unlock up to 14 different duck skins in the store
+- Unlock up to 10 different duck skins in the store
 - High score tracking with persistent save data
 - Screen shake effects on collision
 - Smooth room transitions

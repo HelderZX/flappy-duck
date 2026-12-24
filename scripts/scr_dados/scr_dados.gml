@@ -33,7 +33,7 @@ function fd_init() {
 	// toque não chegava ao jogo como toque. Desligado, cada toque é um toque
 	device_mouse_dbclick_enable(false);
 	// Cada pato: desenho, preço, a cor das penas que solta ao bater e a linha onde começa a cabeça
-	// ou o chapéu. A posição na lista é o que fica guardado no progresso, por isso os novos entram
+	// ou a crista. A posição na lista é o que fica guardado no progresso, por isso os novos entram
 	// sempre no fim; a loja é que os põe por preço.
 	global.ducks = [
 		{ sprite: "duck01", price: 0, crown: 2, feathers: [0xffffff, 0xc7cfdd] },
@@ -43,10 +43,6 @@ function fd_init() {
 		{ sprite: "duck05", price: 400, crown: 2, feathers: [0xea323c, 0xc42430] },
 		{ sprite: "duck06", price: 800, crown: 2, feathers: [0xffffff, 0x92a1b9] },
 		{ sprite: "duck_mandarim", price: 40, crown: 14, feathers: [0xffa214, 0x1e6f50, 0x622461] },
-		{ sprite: "duck_pirata", price: 200, crown: 8, feathers: [0x0069aa, 0xffc825, 0xc7cfdd] },
-		{ sprite: "duck_ninja", price: 300, crown: 14, feathers: [0x3a4466, 0xea323c] },
-		{ sprite: "duck_feiticeiro", price: 500, crown: 2, feathers: [0x93388f, 0xffeb57] },
-		{ sprite: "duck_astronauta", price: 600, crown: 8, feathers: [0xffffff, 0xffa214, 0x94fdff] },
 		{ sprite: "duck_barcelos", price: 1000, crown: 10, feathers: [0x272727, 0xea323c, 0xffc825, 0x0098dc] },
 		{ sprite: "duck_galaxia", price: 1200, crown: 14, feathers: [0xca52c9, 0x94fdff, 0xffffff] },
 		{ sprite: "duck_fenix", price: 1500, crown: 10, feathers: [0xffeb57, 0xffa214, 0xea323c] },

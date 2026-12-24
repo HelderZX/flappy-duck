@@ -1,13 +1,11 @@
 """Os patos com personagem, vestidos sobre a animação do pato-real.
 
 O pato-real já tem cores próprias para cabeça, corpo, asa, bico e patas; cada pato troca-as e
-acrescenta o que é seu. Os chapéus acompanham a cabeça.
+acrescenta o que é seu. As cristas acompanham a cabeça.
 """
-import math
-
 from PIL import Image
 
-OX, OY, SIZE = 5, 12, (42, 44)  # espaço a mais à volta, para chapéus e capacetes
+OX, OY, SIZE = 5, 12, (42, 44)  # espaço a mais à volta, para cristas e caudas
 INK = '131313'
 RAMPS = {
     'head': ['0c2e44', '134c4c', '195e4f', '1e6f50', '29834d', '33984b'],
@@ -16,7 +14,6 @@ RAMPS = {
     'beak': ['ffa214', 'ffb51d', 'ffc825', 'ffeb57'],
     'feet': ['c64524', 'da5e1c', 'ed7614', 'ffa214'],
 }
-WHITE = ['424c6e', '657392', '7c8aa6', '92a1b9', 'afbacd', 'c7cfdd']
 ORANGE = ['c64524', 'da5e1c', 'ed7614', 'ffa214']
 PIX = {
     'A': INK, '1': '1b1b1b', '2': '272727', '3': '3d3d3d', 'w': 'ffffff', 'l': 'c7cfdd', 'm': '92a1b9', 'n': '657392',
@@ -94,69 +91,6 @@ def mandarim(d):
     d.stamp(6, 10, ['..AA.....', '.AyoA....', '.AyaoA...', '..AyaoAA.', '..AyaaooA', '...AyaaoO', '...AAyaOO', '.....AAAA'])
 
 
-def pirata(d):
-    d.paint(WHITE, ['0c1a2e', '0c2e44', '12385a', '0f4670', '00518a', '0069aa'], ['0069aa', '0098dc'], beak=RAMPS['beak'])
-    d.stamp(14, 6, ['222222222', '...222222', '......222'], head=True)
-    d.stamp(11, -4, [
-        '......AAAAAAA.....', '....AA2222222AA...', '...A22222wwww22A..', 'AAA222222w1w12222AAA'[:18], 'A32A22222wwww22A23A'[:18],
-        'A322AA2222ww22AA23A'[:18], '.A3222AAAAAAAA223A', '..AgggggggggggggA.', '...AAAAAAAAAAAAA..'], head=True)
-    # Gola e botões dourados do casaco
-    d.stamp(14, 14, ['.ggggggg.', 'ggaaaaagg'], head=True)
-    for y in (18, 21):
-        d.put(22, y, 'g')
-
-
-def ninja(d):
-    dark = ['0e0e18', '1a1c2c', '20233a', '262b44', '2f3656', '3a4466']
-    d.stamp(1, 5, ['AAA........', 'ArrA.......', 'AgrrA......', '.AAgA......', '..AglA.....', '...AmlA....', '....AmlA...', '.....AmlA..', '......AmlA.', '.......AmlA', '........AmA'])
-    d.paint(dark, dark, ['3a4466', '4f5b80'], feet=['0e0e18', '1a1c2c', '262b44', '3a4466'])
-    d.stamp(17, 6, ['lll', 'lll'], head=True)
-    d.stamp(22, 6, ['ll', 'll'], head=True)
-    d.stamp(14, 3, ['.rrrrrrrrr.', 'RrrrrrrrrrR', 'qRRRRRRRRRq'], head=True)
-    wave = [['.AAAAA.', 'ArrrrrA', '.AAArRA', '.ArrRA.', 'ArRAA..', '.AA....'], ['..AAAA.', 'AArrrrA', 'ArRArRA', '.AArRA.', '.ArrA..', '..AA...'],
-            ['AA.AAA.', 'ArArrrA', '.ArRrRA', '..ArRA.', '.ArrA..', '..AA...']][d.i % 3]
-    d.stamp(8, 3, wave, head=True)
-
-
-def astronauta(d):
-    d.stamp(7, 9, ['.AAAAAA.', 'AllllmnA', 'AlrrlmnA', 'AllllmnA', 'AllllmnA', 'AmmmmmnA', '.AAAAAA.'])
-    d.paint(['da5e1c', 'ffa214', 'ffb51d', 'ffc825', 'ffda3f', 'ffeb57'], ['657392', '7c8aa6', '92a1b9', 'c7cfdd', 'e3e6ef', 'ffffff'],
-            ['ed7614', 'ffa214'], beak=ORANGE, feet=['424c6e', '657392', '92a1b9', 'c7cfdd'])
-    # Capacete de vidro
-    cx, cy, r = 21 + d.hx, 6 + d.hy, 9.2
-    glass = rgb(PIX['c'])
-    for y in range(-6, 24):
-        for x in range(8, 36):
-            k = math.hypot(x - cx, y - cy)
-            p = (x + OX, y + OY)
-            if y - d.hy > 13 or not (0 <= p[0] < SIZE[0] and 0 <= p[1] < SIZE[1]):
-                continue
-            if r - 1 <= k < r:
-                d.img.putpixel(p, rgb('c7cfdd' if x + y < cx + cy else '92a1b9'))
-            elif r <= k < r + 1:
-                d.img.putpixel(p, rgb(INK))
-            elif k < r - 1:
-                old = d.img.getpixel(p)
-                d.img.putpixel(p, tuple(round(a * .86 + b * .14) for a, b in zip(old[:3], glass)) + (255,) if old[3] and old[:3] != rgb(INK)[:3] else old if old[3] else glass[:3] + (70,))
-    d.stamp(14, 0, ['...ww', '..w..', '.w...', '.w...'], head=True)
-    d.stamp(13, 13, ['.AAAAAAAAAAAAA.', 'AlllllllllllmnA', '.AmmmmmmmmmnnA.', '..AAAAAAAAAAA..'], head=True)
-    d.stamp(21, 19, ['rb', 'gG'])
-
-
-def feiticeiro(d):
-    robe = ['1c1030', '2a1a4a', '3b1443', '4a1a52', '622461', '7a3078']
-    d.paint(WHITE, robe, ['7a3078', '93388f'])
-    for x, y in ((8, 19), (11, 22), (15, 24), (21, 21)):
-        for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-            if d.part.get((x + i, y + j), ('', 0))[0] in ('body', 'wing'):
-                d.put(x + i, y + j, 'y' if (i, j) == (0, 0) else 'g')
-    d.stamp(18, 11, ['AlllllllA', 'AmwwlwllA', '.AmwllwA.', '.AmlwlA..', '..AmlA...', '...AA....'], head=True)
-    d.stamp(9, -10, [
-        '..AAAA...........', '.A6665A..........', 'A65AA66A.........', '.AA..A665A.......', '.....A6665A......', '.....A66y65A.....',
-        '.....A6yyy665A...', '......A6y66665A..', '......A66666665A.', '.....A666666g665A', '.....AgggggggggA.', '.AAAAAaaaaaaaaaAAAA',
-        'A56666666666666665A', '.A555555555555555A.', '..AAAAAAAAAAAAAAA..'], head=True)
-
-
 def barcelos(d):
     black = ['0a0a0a', '131313', '1b1b1b', '272727', '333338', '3d3d46']
     d.paint(black, black, ['4a4a55', '5d5d6b'], beak=RAMPS['beak'], eye='272727', shine='ffffff')
@@ -217,8 +151,7 @@ def galaxia(d):
             d.put(x, y, ['ca52c9', 'c', 'w', '9a3fc0'][k % 4])
 
 
-SKINS = [('mandarim', mandarim), ('pirata', pirata), ('ninja', ninja), ('astronauta', astronauta),
-         ('feiticeiro', feiticeiro), ('barcelos', barcelos), ('fenix', fenix), ('galaxia', galaxia)]
+SKINS = [('mandarim', mandarim), ('barcelos', barcelos), ('fenix', fenix), ('galaxia', galaxia)]
 
 
 def ducks(mallard):

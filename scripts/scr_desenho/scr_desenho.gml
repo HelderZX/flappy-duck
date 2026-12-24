@@ -230,7 +230,7 @@ function fd_draw_end(g) {
 	// O pato de patas para o ar em cima do quadro, com estrelas à roda
 	var duck = global.ducks[SV.skin];
 	var a = fd_art(duck.sprite);
-	// Assenta no que tiver mais alto: a cabeça ou o chapéu
+	// Assenta no que tiver mais alto: a cabeça ou a crista
 	var hat = duck.crown - (a.oy - 13);
 	var py = fd_end_top() + drop;
 	var fx = W / 2 - 1;
