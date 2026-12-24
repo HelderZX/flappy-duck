@@ -47,6 +47,7 @@ function fd_go_home() {
 	global.screen = "home";
 	global.scroll = 0;
 	global.frame = 0;
+	fd_new_menu();
 }
 
 function fd_step() {
@@ -71,18 +72,11 @@ function fd_step() {
 		} else if (!t.out && t.sub < 0) global.transition = undefined;
 	}
 	if (global.screen == "game") fd_step_game();
+	else if (global.screen == "home") fd_step_menu();
 	else {
 		global.scroll += 0.3;
-		if (global.screen == "home") fd_step_logo();
-		else fd_step_shop();
+		fd_step_shop();
 	}
-}
-
-function fd_step_logo() {
-	var logo = global.logo;
-	if (logo.y >= 148) logo.v = lerp(logo.v, -0.25, 0.01);
-	if (logo.y <= 140) logo.v = lerp(logo.v, 0.25, 0.01);
-	logo.y += logo.v;
 }
 
 function fd_step_shop() {

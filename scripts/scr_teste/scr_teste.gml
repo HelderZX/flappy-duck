@@ -73,7 +73,15 @@ function fd_test_marathon() {
 // Chamado a cada passo, antes do passo do jogo
 function fd_test_step() {
 	var n = global.t_step++;
-	if (n == 20) fd_test_shot("inicio");
+	if (n == 20) {
+		// O menu a cada hora do dia, e o pato a levantar voo
+		var hours = ["inicio", "inicio_tarde", "inicio_noite", "inicio_manha"];
+		for (var k = 0; k < 4; k++) { MENU.sky = k; fd_test_shot(hours[k]); }
+		MENU.sky = 0;
+		fd_play();
+		repeat (12) fd_step_menu();
+		fd_test_shot("descolagem");
+	}
 	if (n == 21) fd_new_game();
 	if (n > 21 && global.screen == "game" && n < 100000) {
 		fd_test_play();

@@ -74,7 +74,7 @@ function fd_init() {
 	};
 	global.medals = [10, 25, 50]; // bronze, prata, ouro
 
-	global.buttons = ["store", "sound", "exit", "previous", "next", "buy", "pause", "leave", "resume", "mute", "home", "again", "shop"];
+	global.buttons = ["play", "store", "sound", "exit", "previous", "next", "buy", "pause", "leave", "resume", "mute", "home", "again", "shop"];
 
 	global.screen = "home";
 	global.frame = 0;
@@ -82,7 +82,6 @@ function fd_init() {
 	global.transition = undefined;
 	global.game = undefined;
 	global.shop = undefined;
-	global.logo = { y: 148, v: 0.25 };
 
 	global.held = "";          // botão debaixo do dedo
 	global.pending = undefined; // botão largado, à espera de se ver afundar
@@ -106,6 +105,7 @@ function fd_init() {
 	fd_art_init();
 
 	fd_load();
+	fd_new_menu();
 	global.snd_ready = false;
 	fd_resize();
 }

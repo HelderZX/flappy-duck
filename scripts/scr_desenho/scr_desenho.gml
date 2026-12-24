@@ -58,13 +58,6 @@ function fd_trunk_down(tx, ty) {
 	fd_draw("trunk_down", 0, tx - 24, at);
 }
 
-function fd_record_board(dy) {
-	// A trave prolonga-se para cima, até ao topo do ecrã
-	for (var e = dy; e > 0; e -= 8) fd_piece("board_record", 0, 0, 216, 8, 0, e - 8, 216, 8);
-	fd_draw("board_record", 0, 0, dy);
-	fd_number("numbers2", SV.record, 107, dy + 28, 1);
-}
-
 // A tabuleta alarga com o número de algarismos
 function fd_board_for(n, frames) {
 	return frames[min(array_length(frames), fd_digits(n)) - 1];
@@ -100,35 +93,12 @@ function fd_power_board() {
 	fd_rect(bx + 16, SAFE + 46, left, 1, fd_rgb(0x657392), 1);
 }
 
-function fd_blink(name, dy) {
-	global.alpha = abs(((global.frame mod 100) / 50) - 1);
-	fd_draw(name, 0, fd_round((W - fd_art(name).w) / 2), dy);
-	global.alpha = 1;
-}
-
 function fd_button(name, dy) {
 	var at = fd_button_at(name);
 	var art = fd_button_art(name);
 	// O pato já escolhido fica com o botão em baixo
 	var sunk = global.held == name || (is_struct(global.pending) && global.pending.name == name) || (art[0] == "choose" && art[1] == 4);
 	fd_draw("button_" + art[0], art[1] + (sunk ? 1 : 0), at[0], at[1] + dy);
-}
-
-function fd_draw_home() {
-	fd_background("wallpaper01");
-	fd_trunk_up(192, -176); fd_trunk_up(24, -160); fd_trunk_down(192, 288); fd_trunk_down(24, 320);
-	fd_draw("nest", 0, 10, TOP + 320 - 13);
-	fd_record_board(SAFE);
-	fd_draw("logo", 0, 48, TOP + global.logo.y);
-	fd_blink("text_start", TOP + 290);
-	fd_button("store", 0);
-	fd_button("sound", 0);
-	// O número da versão, para se ver logo se o jogo instalado é o último
-	var pre = fd_art("label_version").w + 1;
-	var wide = pre + string_length(string(VERSION)) * 8 - 1;
-	var left = fd_round((W - wide) / 2);
-	fd_draw("label_version", 0, left, TOP + H - 12);
-	fd_number("numbers2", VERSION, left + pre + (wide - pre) / 2, TOP + H - 12, 1);
 }
 
 // Um pato pelo centro do corpo, que é por onde roda e cresce

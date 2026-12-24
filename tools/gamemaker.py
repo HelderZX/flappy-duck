@@ -14,12 +14,14 @@ from pathlib import Path
 
 from PIL import Image
 
+import menu
+
 ROOT = Path(__file__).resolve().parent.parent
 SPACE = uuid.UUID('6f1d2b0e-5c0a-4d43-9a57-2f9f0c1d7a11')
 IDE = '2024.14.4.222'
 
 # Desenhos do jogo web que a versão GameMaker não usa
-SKIP = {'button_buy', 'button_buy_text'}
+SKIP = {'button_buy', 'button_buy_text', 'logo', 'board_record', 'text_start'}
 
 # Onde fica o centro do corpo de cada pato, que é por onde ele roda
 def origin(name, w):
@@ -32,11 +34,11 @@ VERSION = int((ROOT / 'versao.txt').read_text().strip())
 
 
 def folder(name):
-    if name.startswith('duck'):
+    if name.startswith(('duck', 'swim_')):
         return 'patos'
     if name.startswith('button_'):
         return 'botoes'
-    if name.startswith(('wallpaper', 'sky_', 'trunk_', 'transition')):
+    if name.startswith(('wallpaper', 'sky_', 'trunk_', 'transition', 'lake', 'reeds', 'lily')):
         return 'cenario'
     if name.startswith(('board_', 'numbers', 'label_', 'name_', 'text_', 'end_', 'pause_', 'price_', 'count', 'dots', 'logo', 'medal')):
         return 'tabuletas'
@@ -125,10 +127,10 @@ def sprites():
     sheet.save(ROOT / 'referencia/sprites.png')
     shutil.rmtree(ROOT / 'sprites', ignore_errors=True)
     made = {}
-    for name, a in atlas.items():
-        if name in SKIP:
-            continue
-        frames = [sheet.crop((x, y, x + a['w'], y + a['h'])) for x, y in a['f']]
+    cut = lambda name: [sheet.crop((x, y, x + atlas[name]['w'], y + atlas[name]['h'])) for x, y in atlas[name]['f']]
+    art = {name: cut(name) for name in atlas if name not in SKIP}
+    art.update(menu.drawings(cut, [name for name in atlas if name.startswith('duck')]))
+    for name, frames in art.items():
         made[sprite(name, frames, folder(name))] = folder(name)
     # Um pixel branco, para pintar retângulos com a medida exata
     made[sprite('pixel', [Image.new('RGBA', (1, 1), (255, 255, 255, 255))], 'jogo')] = 'jogo'

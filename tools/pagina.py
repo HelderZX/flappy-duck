@@ -18,7 +18,17 @@ ROOT = Path(__file__).resolve().parent.parent
 MADE = ROOT / 'build/html5'
 EXTRA = [ROOT / 'pagina/manifest.webmanifest', ROOT / 'pagina/privacidade.html',
          ROOT / 'referencia/icon-192.png', ROOT / 'referencia/icon-512.png']
-LOGO = sorted((ROOT / 'sprites/spr_logo').glob('*.png'))[0]
+
+
+def logo():
+    """O logótipo inteiro, com o pato branco sentado no U como no menu."""
+    one = lambda name: Image.open(next((ROOT / 'sprites' / name).glob('*.png'))).convert('RGBA')
+    out = one('spr_logo')
+    duck = strip(ROOT / 'sprites/spr_duck01', 1)[0].crop((0, 0, 31, 31))
+    out.alpha_composite(duck, (47 - 15, 48 - 15))
+    out.alpha_composite(one('spr_logo_front'))
+    return out
+
 
 HEAD = """        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
         <meta name="theme-color" content="#0a2638" />
@@ -98,7 +108,7 @@ def build(out):
     (out / 'index.html').write_text(page, encoding='utf-8')
     for path in EXTRA:
         shutil.copy(path, out / path.name)
-    shutil.copy(LOGO, out / 'logo.png')
+    logo().save(out / 'logo.png')
     moving.save(out / 'espera.png')
     size = sum(f.stat().st_size for f in out.rglob('*') if f.is_file())
     print(f'{out}: {sum(1 for f in out.rglob("*") if f.is_file())} ficheiros, {size // 1024} KB')

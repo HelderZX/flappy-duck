@@ -3,7 +3,7 @@
 // Onde está cada botão, em que ecrã, que desenho usa e o que faz
 function fd_button_on(name) {
 	switch (name) {
-		case "store": case "sound": return global.screen == "home";
+		case "play": case "store": case "sound": return global.screen == "home" && MENU.fly < 0;
 		case "exit": case "previous": case "next": case "buy": return global.screen == "shop";
 		case "pause": return global.screen == "game" && !G.dead && !G.paused;
 		case "leave": case "resume": case "mute": return fd_on_break();
@@ -14,8 +14,9 @@ function fd_button_on(name) {
 
 function fd_button_at(name) {
 	switch (name) {
-		case "store": return [178, 34 + SAFE];
-		case "sound": return [178, 69 + SAFE];
+		case "sound": return [26, fd_menu_row() + 6];
+		case "play": return [66, fd_menu_row()];
+		case "store": return [160, fd_menu_row() + 6];
 		case "exit": return [26, TOP + 26];
 		case "previous": return [44, TOP + 217];
 		case "next": return [128, TOP + 217];
@@ -33,6 +34,7 @@ function fd_button_at(name) {
 
 function fd_button_art(name) {
 	switch (name) {
+		case "play": return ["play", 0];
 		case "store": return ["store_small", 0];
 		case "shop": return ["store", 0];
 		case "sound": return ["sound_small", SV.sound ? 0 : 2];
@@ -61,6 +63,7 @@ function fd_button_run(name) {
 		case "leave": fd_leave(); break;
 		case "resume": fd_resume(); break;
 		case "again": fd_go_to(fd_new_game); break;
+		case "play": fd_play(); break;
 	}
 }
 
@@ -118,7 +121,7 @@ function fd_pointer_up(px, py) {
 	if (!is_struct(global.transition)) {
 		if (global.screen == "shop" && abs(px - from.x) > 24 && name == "") fd_turn(px < from.x ? 1 : -1);
 		else if (name != "") global.pending = { name: name, left: 6 };
-		else if (from.home && from.name == "" && global.screen == "home") fd_go_to(fd_new_game);
+		else if (from.home && from.name == "" && global.screen == "home") fd_play();
 	}
 }
 
@@ -167,7 +170,8 @@ function fd_input() {
 	else if (keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_enter)) {
 		if (moving) return;
 		if (global.screen == "shop") fd_buy();
-		else if (global.screen == "home" || fd_is_over()) fd_go_to(fd_new_game);
+		else if (global.screen == "home") fd_play();
+		else if (fd_is_over()) fd_go_to(fd_new_game);
 		else if (G.paused) fd_resume();
 		else fd_press();
 	}

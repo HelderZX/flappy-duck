@@ -1,12 +1,12 @@
 // Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.
 
-#macro VERSION 5
+#macro VERSION 6
 
 function fd_art_init() {
 	global.art = {};
 	fd_art_add("board_coins", spr_board_coins);
+	fd_art_add("board_home", spr_board_home);
 	fd_art_add("board_points", spr_board_points);
-	fd_art_add("board_record", spr_board_record);
 	fd_art_add("board_store_coins", spr_board_store_coins);
 	fd_art_add("bubble", spr_bubble);
 	fd_art_add("bubble_small", spr_bubble_small);
@@ -16,6 +16,7 @@ function fd_art_init() {
 	fd_art_add("button_home", spr_button_home);
 	fd_art_add("button_next", spr_button_next);
 	fd_art_add("button_pause", spr_button_pause);
+	fd_art_add("button_play", spr_button_play);
 	fd_art_add("button_previous", spr_button_previous);
 	fd_art_add("button_resume", spr_button_resume);
 	fd_art_add("button_sound", spr_button_sound);
@@ -49,7 +50,10 @@ function fd_art_init() {
 	fd_art_add("label_points", spr_label_points);
 	fd_art_add("label_record", spr_label_record);
 	fd_art_add("label_version", spr_label_version);
+	fd_art_add("lake", spr_lake);
+	fd_art_add("lily", spr_lily);
 	fd_art_add("logo", spr_logo);
+	fd_art_add("logo_front", spr_logo_front);
 	fd_art_add("magnet", spr_magnet);
 	fd_art_add("medal", spr_medal);
 	fd_art_add("medal_empty", spr_medal_empty);
@@ -66,11 +70,26 @@ function fd_art_init() {
 	fd_art_add("pixel", spr_pixel);
 	fd_art_add("plus", spr_plus);
 	fd_art_add("price_tag", spr_price_tag);
+	fd_art_add("reeds", spr_reeds);
 	fd_art_add("sky_dawn", spr_sky_dawn);
 	fd_art_add("sky_dusk", spr_sky_dusk);
 	fd_art_add("sky_night", spr_sky_night);
 	fd_art_add("star", spr_star);
-	fd_art_add("text_start", spr_text_start);
+	fd_art_add("swim_duck01", spr_swim_duck01);
+	fd_art_add("swim_duck02", spr_swim_duck02);
+	fd_art_add("swim_duck03", spr_swim_duck03);
+	fd_art_add("swim_duck04", spr_swim_duck04);
+	fd_art_add("swim_duck05", spr_swim_duck05);
+	fd_art_add("swim_duck06", spr_swim_duck06);
+	fd_art_add("swim_duck_astronauta", spr_swim_duck_astronauta);
+	fd_art_add("swim_duck_barcelos", spr_swim_duck_barcelos);
+	fd_art_add("swim_duck_feiticeiro", spr_swim_duck_feiticeiro);
+	fd_art_add("swim_duck_fenix", spr_swim_duck_fenix);
+	fd_art_add("swim_duck_galaxia", spr_swim_duck_galaxia);
+	fd_art_add("swim_duck_mandarim", spr_swim_duck_mandarim);
+	fd_art_add("swim_duck_ninja", spr_swim_duck_ninja);
+	fd_art_add("swim_duck_pirata", spr_swim_duck_pirata);
+	fd_art_add("swim_duckling", spr_swim_duckling);
 	fd_art_add("transition", spr_transition);
 	fd_art_add("trunk_down", spr_trunk_down);
 	fd_art_add("trunk_up", spr_trunk_up);
