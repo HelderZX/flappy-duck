@@ -1,4 +1,4 @@
-"""Os desenhos do menu inicial: as placas do recorde e das moedas, o lago e os patos a nadar.
+"""Os desenhos do menu inicial: a moldura das placas, o botão de sair, o lago e os patos a nadar.
 
 Não há ficheiros guardados: `tools/gamemaker.py` chama `drawings()` e faz os sprites a partir daqui. Os patos
 a nadar saem dos patos do jogo, por isso um pato novo aparece no lago sem se desenhar mais nada.
@@ -38,29 +38,38 @@ class Canvas:
 
 # ---------- Placas ----------
 
-def signs(icon):
-    """Uma placa com a moldura prateada inteira e o desenho à esquerda; um quadro por número de algarismos."""
-    icon = icon.crop(icon.getbbox())
-    h = 25
+def frame():
+    """A moldura prateada de todas as placas: o jogo estica-a a partir dos cantos (fd_frame)."""
+    n = 17
+    cv = Canvas(n, n)
+    for y in range(n):
+        for x in range(n):
+            ring = min(x, y, n - 1 - x, n - 1 - y)
+            corner = min(x, n - 1 - x) + min(y, n - 1 - y)
+            if corner < 2:
+                continue
+            shade = y > n - 4 or x > n - 4
+            c = [INK, '#92a1b9' if shade else '#c7cfdd', '#657392' if shade else '#92a1b9', INK, '#0c2e44', '#134c4c'][min(ring, 5)]
+            cv.put(x, y, INK if corner == 2 else c)
+    return cv.im
+
+
+def exit_button(art):
+    """O botão de sair no formato dos outros botões pequenos: o da pausa, com a cruz no lugar das barras."""
+    cross = ['XX....XX', 'XXX..XXX', '.XXXXXX.', '..XXXX..', '..XXXX..', '.XXXXXX.', 'XXX..XXX', 'XX....XX']
     out = []
-    for digits in range(1, 5):
-        w = 4 + 4 + icon.width + 3 + digits * 8 - 1 + 4 + 4
-        cv = Canvas(w, h)
-        for y in range(h):
-            for x in range(w):
-                ring = min(x, y, w - 1 - x, h - 1 - y)
-                corner = min(x, w - 1 - x) + min(y, h - 1 - y)
-                if corner < 2:
-                    continue
-                shade = y > h - 4 or x > w - 4
-                c = [INK, '#92a1b9' if shade else '#c7cfdd', '#657392' if shade else '#92a1b9', INK, '#0c2e44'][min(ring, 4)]
-                if ring > 4:
-                    c = '#134c4c'
-                cv.put(x, y, INK if corner == 2 else c)
-        cv.im.alpha_composite(icon, (8, (h - icon.height) // 2))
-        full = Image.new('RGBA', (w + (4 - digits) * 8, h))
-        full.paste(cv.im, (0, 0))
-        out.append(full)
+    for i, blank in enumerate(art('button_pause')):
+        im = blank.copy()
+        face = im.getpixel((8, 10 + i * 3))
+        for y in range(7 + i * 3, 21 + i * 2):
+            for x in range(8, 22):
+                im.putpixel((x, y), face)
+        cv = Canvas(*im.size)
+        cv.im = im
+        y0 = 10 + i * 3
+        cv.stamp(cross, 11, y0 + 1, {'X': '#657392'})
+        cv.stamp(cross, 11, y0, {'X': '#272727'})
+        out.append(cv.im)
     return out
 
 
@@ -182,6 +191,14 @@ REEDS = ['......b........',
          '......GGgGGG...',
          '......GGgGG....']
 
+CHECK = ['.......kk.',
+         '......kGGk',
+         '.kk..kGGk.',
+         'kGGkkGGk..',
+         '.kGGGGk...',
+         '..kGGk....',
+         '...kk.....']
+
 LILY = ['....lllllll....',
         '..llLLLLLgggl..',
         '.lLLLLLd..gggg.',
@@ -209,13 +226,16 @@ def lily(flower):
 def drawings(art, ducks):
     """Todos os desenhos do menu. `art(nome)` devolve os quadros de um desenho do jogo."""
     out = {
-        'board_home_record': signs(art('new_record')[0]), 'board_home_coins': signs(art('coin')[0]),
+        'frame': [frame()], 'button_exit': exit_button(art),
         'lake': [lake(art(name)[0], deep, light) for name, deep, light in SKIES],
         'reeds': [reeds()], 'lily': [lily(False), lily(True)],
     }
     cv = Canvas(11, 10)
     cv.stamp(DUCKLING, 0, 0, {'k': INK, 'Y': '#ffc825', 'L': '#ffeb57', 'S': '#ffa214', 'o': '#ed7614'})
     out['swim_duckling'] = afloat(cv.im, 9, 4)
+    cv = Canvas(10, 7)
+    cv.stamp(CHECK, 0, 0, {'k': INK, 'G': '#5ac54f'})
+    out['check'] = [cv.im]
     for name in ducks:
         body = art(name)[0]
         out['swim_' + name] = afloat(body, body.height - 7)

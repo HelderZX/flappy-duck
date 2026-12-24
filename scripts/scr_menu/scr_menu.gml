@@ -197,8 +197,8 @@ function fd_draw_menu(away, slid) {
 	fd_draw("logo", 0, 48, TOP + 48 + sin(global.frame / 45) * 3 - away * (TOP + 124));
 
 	var out = min(1, away * 2);
-	if (SV.record > 0) fd_draw_sign("board_home_record", SV.record, 8, -out * (SAFE + 36));
-	if (SV.coins > 0) fd_draw_sign("board_home_coins", SV.coins, W - 8 - fd_art("board_home_coins").w + (4 - fd_digits(SV.coins)) * 8, -out * (SAFE + 36));
+	if (SV.record > 0) fd_sign("new_record", SV.record, 8, SAFE + 8 - out * (SAFE + 36));
+	if (SV.coins > 0) fd_sign("coin", SV.coins, W - 8 - fd_sign_w("coin", SV.coins), SAFE + 8 - out * (SAFE + 36));
 	fd_button("sound", out * 66);
 	fd_button("play", out * 66);
 	fd_button("store", out * 66);
@@ -220,7 +220,7 @@ function fd_draw_intro() {
 	var t = g.intro / INTRO;
 	var away = fd_intro_ease();
 	fd_draw_menu(away, g.slid);
-	fd_draw_bits();
+	fd_draw_bits(g.bits);
 	var at = fd_intro_path(t);
 	var next = fd_intro_path(min(1, t + 0.02));
 	var hover = sin(global.frame / 8) * 2 * t;
@@ -228,12 +228,4 @@ function fd_draw_intro() {
 	var come = -60 * (1 - max(0, away * 2 - 1));
 	fd_points_board(come);
 	if (!g.paused) fd_draw("button_pause", 0, fd_button_at("pause")[0], fd_button_at("pause")[1] + come);
-}
-
-// Os quadros têm todos a largura do de quatro algarismos, com a placa encostada à esquerda
-function fd_draw_sign(name, n, dx, dy) {
-	var digits = fd_digits(n);
-	fd_draw(name, digits - 1, dx, SAFE + 8 + dy);
-	var right = dx + fd_art(name).w - (4 - digits) * 8 - 8;
-	fd_number_ending(n, right, SAFE + 15 + dy);
 }

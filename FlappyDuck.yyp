@@ -212,6 +212,12 @@
     },
     {
       "id": {
+        "name": "scr_loja",
+        "path": "scripts/scr_loja/scr_loja.yy",
+      },
+    },
+    {
+      "id": {
         "name": "scr_menu",
         "path": "scripts/scr_menu/scr_menu.yy",
       },
@@ -244,36 +250,6 @@
       "id": {
         "name": "scr_toques",
         "path": "scripts/scr_toques/scr_toques.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_board_coins",
-        "path": "sprites/spr_board_coins/spr_board_coins.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_board_home_coins",
-        "path": "sprites/spr_board_home_coins/spr_board_home_coins.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_board_home_record",
-        "path": "sprites/spr_board_home_record/spr_board_home_record.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_board_points",
-        "path": "sprites/spr_board_points/spr_board_points.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_board_store_coins",
-        "path": "sprites/spr_board_store_coins/spr_board_store_coins.yy",
       },
     },
     {
@@ -314,20 +290,8 @@
     },
     {
       "id": {
-        "name": "spr_button_next",
-        "path": "sprites/spr_button_next/spr_button_next.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_button_pause",
         "path": "sprites/spr_button_pause/spr_button_pause.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_button_previous",
-        "path": "sprites/spr_button_previous/spr_button_previous.yy",
       },
     },
     {
@@ -362,6 +326,12 @@
     },
     {
       "id": {
+        "name": "spr_check",
+        "path": "sprites/spr_check/spr_check.yy",
+      },
+    },
+    {
+      "id": {
         "name": "spr_coin",
         "path": "sprites/spr_coin/spr_coin.yy",
       },
@@ -382,12 +352,6 @@
       "id": {
         "name": "spr_crow_night",
         "path": "sprites/spr_crow_night/spr_crow_night.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_dots",
-        "path": "sprites/spr_dots/spr_dots.yy",
       },
     },
     {
@@ -476,12 +440,6 @@
     },
     {
       "id": {
-        "name": "spr_end_panel",
-        "path": "sprites/spr_end_panel/spr_end_panel.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_end_title",
         "path": "sprites/spr_end_title/spr_end_title.yy",
       },
@@ -490,6 +448,12 @@
       "id": {
         "name": "spr_feather",
         "path": "sprites/spr_feather/spr_feather.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_frame",
+        "path": "sprites/spr_frame/spr_frame.yy",
       },
     },
     {
@@ -608,12 +572,6 @@
     },
     {
       "id": {
-        "name": "spr_pause_panel",
-        "path": "sprites/spr_pause_panel/spr_pause_panel.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_pause_title",
         "path": "sprites/spr_pause_title/spr_pause_title.yy",
       },
@@ -628,12 +586,6 @@
       "id": {
         "name": "spr_plus",
         "path": "sprites/spr_plus/spr_plus.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_price_tag",
-        "path": "sprites/spr_price_tag/spr_price_tag.yy",
       },
     },
     {
@@ -778,18 +730,6 @@
       "id": {
         "name": "spr_wallpaper01",
         "path": "sprites/spr_wallpaper01/spr_wallpaper01.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_wallpaper02",
-        "path": "sprites/spr_wallpaper02/spr_wallpaper02.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_wallpaper03",
-        "path": "sprites/spr_wallpaper03/spr_wallpaper03.yy",
       },
     },
   ],

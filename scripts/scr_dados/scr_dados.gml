@@ -58,7 +58,6 @@ function fd_init() {
 	global.skies = ["wallpaper01", "sky_dusk", "sky_night", "sky_dawn"];
 	global.edges = {
 		wallpaper01: [0x006bac, 0x0a2638],
-		wallpaper02: [0x103d48, 0x0c2e44],
 		sky_dusk: [0x4a306e, 0x241e3e],
 		sky_night: [0x080e26, 0x061a3e],
 		sky_dawn: [0x5c74b2, 0x202c4c],
@@ -74,7 +73,7 @@ function fd_init() {
 	};
 	global.medals = [10, 25, 50]; // bronze, prata, ouro
 
-	global.buttons = ["play", "store", "sound", "exit", "previous", "next", "buy", "pause", "leave", "resume", "mute", "home", "again", "shop"];
+	global.buttons = ["play", "store", "sound", "exit", "buy", "pause", "leave", "resume", "mute", "home", "again", "shop"];
 
 	global.screen = "home";
 	global.frame = 0;

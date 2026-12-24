@@ -31,14 +31,6 @@ function fd_new_game() {
 	G.nextY = fd_next_gap(-88, 2, false);
 }
 
-function fd_open_shop() {
-	global.screen = "shop";
-	global.scroll = 0;
-	var place = 0;
-	for (var i = 0; i < array_length(global.shelf); i++) if (global.shelf[i] == SV.skin) place = i;
-	SHOP = { place: place, dx: 0, dir: 0, wing: -1, short: 0 };
-}
-
 // Muda de ecrã com a cortina a passar
 function fd_go_to(next) {
 	if (!is_struct(global.transition)) global.transition = { sub: 0, out: true, next: next };
@@ -74,28 +66,7 @@ function fd_step() {
 	}
 	if (global.screen == "game") fd_step_game();
 	else if (global.screen == "home") fd_step_menu();
-	else {
-		global.scroll += 0.3;
-		fd_step_shop();
-	}
-}
-
-function fd_step_shop() {
-	var s = SHOP;
-	if (s.short > 0) s.short--;
-	if (s.wing >= 0) {
-		s.wing += 1 / 3;
-		if (s.wing > 9) s.wing = -1;
-	}
-	if (s.dir != 0) {
-		s.dx -= s.dir * 14.4;
-		if (abs(s.dx) >= 143) {
-			var places = array_length(global.shelf);
-			s.place = (s.place + s.dir + places) mod places;
-			s.dx = 0;
-			s.dir = 0;
-		}
-	}
+	else fd_step_shop();
 }
 
 function fd_start() {
@@ -144,11 +115,7 @@ function fd_step_game() {
 		g.skyFade++;
 		if (g.skyFade >= 120) { g.sky = sky; g.skyFade = 0; }
 	}
-	for (var i = array_length(g.bits) - 1; i >= 0; i--) {
-		var b = g.bits[i];
-		b.x += b.vx; b.y += b.vy; b.vy += b.grv; b.vx *= 0.97; b.life--;
-		if (b.life <= 0) array_delete(g.bits, i, 1);
-	}
+	fd_step_bits(g.bits);
 	for (var i = array_length(g.notes) - 1; i >= 0; i--) {
 		var n = g.notes[i];
 		n.y -= 0.3; n.life--;
@@ -366,12 +333,20 @@ function fd_hurt() {
 	fd_burst(DUCK_X, g.y, 16, [0xffffff, 0x94fdff, 0xc7cfdd], 2.2, 0.03);
 }
 
+function fd_step_bits(bits) {
+	for (var i = array_length(bits) - 1; i >= 0; i--) {
+		var b = bits[i];
+		b.x += b.vx; b.y += b.vy; b.vy += b.grv; b.vx *= 0.97; b.life--;
+		if (b.life <= 0) array_delete(bits, i, 1);
+	}
+}
+
 // Pontinhos que saltam: penas, brilhos das moedas e da coroa
-function fd_burst(cx, cy, n, colors, pace, grv) {
+function fd_burst(cx, cy, n, colors, pace, grv, bits = G.bits) {
 	for (var i = 0; i < n; i++) {
 		var a = (i + fd_random()) / n * pi * 2;
 		var v = pace * (0.5 + fd_random() * 0.5);
-		array_push(G.bits, {
+		array_push(bits, {
 			x: cx, y: cy, vx: cos(a) * v, vy: sin(a) * v, grv: grv, life: 20 + fd_random() * 20,
 			color: fd_rgb(colors[i mod array_length(colors)]), wide: grv < 0.02 ? 3 : 1,
 		});
@@ -429,30 +404,6 @@ function fd_toggle_sound() {
 	SV.sound = !SV.sound;
 	fd_store();
 	fd_sound("tap");
-}
-
-function fd_turn(dir) {
-	if (SHOP.dir != 0) return;
-	SHOP.dir = dir;
-	SHOP.wing = -1;
-}
-
-function fd_buy() {
-	var n = fd_shown();
-	var owned = fd_owned(n);
-	if (SHOP.dir != 0 || (owned && SV.skin == n)) return;
-	if (!owned && SV.coins >= global.ducks[n].price) {
-		SV.owned[n] = true;
-		SV.coins -= global.ducks[n].price;
-		fd_sound("buy");
-	} else if (!owned) {
-		SHOP.short = 24;
-		fd_sound("no");
-		return;
-	}
-	SV.skin = n;
-	SHOP.wing = 0;
-	fd_store();
 }
 
 // Sair da partida para o início; o recorde fica guardado

@@ -32,7 +32,7 @@ function fd_number(font, n, cx, dy, sep) {
 	}
 }
 
-// Encostado à direita, para ficar sempre junto ao × da moeda
+// Encostado à direita
 function fd_number_ending(n, right, dy) {
 	fd_number("numbers2", n, right - (fd_digits(n) * 8 - 1) / 2, dy, 1);
 }
@@ -58,39 +58,52 @@ function fd_trunk_down(tx, ty) {
 	fd_draw("trunk_down", 0, tx - 24, at);
 }
 
-// A tabuleta alarga com o número de algarismos
-function fd_board_for(n, frames) {
-	return frames[min(array_length(frames), fd_digits(n)) - 1];
+// A placa do jogo: moldura prateada inteira, de qualquer tamanho
+function fd_frame(dx, dy, w, h) {
+	var c = 7, mid = 3;
+	var at = [0, c, c + mid];
+	var px = [dx, dx + c, dx + w - c], py = [dy, dy + c, dy + h - c];
+	var wide = [c, w - 2 * c, c], tall = [c, h - 2 * c, c];
+	for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+		fd_piece("frame", at[i], at[j], i == 1 ? mid : c, j == 1 ? mid : c, px[i], py[j], wide[i], tall[j]);
+	}
 }
 
+// Placa pequena com um desenho e um número: recorde, moedas, preço
+function fd_sign_w(icon, n) {
+	return (icon == "coin" ? 13 : fd_art(icon).w) + 18 + fd_digits(n) * 8;
+}
+
+function fd_sign(icon, n, dx, dy, shake = 0) {
+	var w = fd_sign_w(icon, n);
+	fd_frame(dx, dy, w, 25);
+	// A moeda tem folga à volta no desenho
+	if (icon == "coin") fd_draw(icon, 0, dx + 1, dy - 1);
+	else fd_draw(icon, 0, dx + 8, dy + floor((25 - fd_art(icon).h) / 2));
+	fd_number_ending(n, dx + w - 8 + shake, dy + 7);
+}
+
+// Os pontos, ao centro
 function fd_points_board(dy = 0) {
 	var g = G;
-	// Os cordões chegam ao topo do ecrã
-	fd_piece("board_points", 0, 0, 64, 4, 8, 0, 64, SAFE + dy);
-	fd_draw("board_points", fd_board_for(g.points, [0, 6, 12]), 8, SAFE + dy);
-	fd_number("numbers", g.points, 40, SAFE + dy + 15 - (g.bump > 4 ? 2 : (g.bump > 0 ? 1 : 0)), 3);
+	var w = fd_digits(g.points) * 13 + 20;
+	fd_frame(fd_round((W - w) / 2), SAFE + 4 + dy, w, 34);
+	fd_number("numbers", g.points, W / 2, SAFE + 12 + dy - (g.bump > 4 ? 2 : (g.bump > 0 ? 1 : 0)), 2);
 }
 
-// Tabuleta à direita com o poder em uso e o tempo que lhe resta
+// O poder em uso e, ao lado, o tempo que lhe resta
 function fd_power_board() {
 	var p = G.boost;
 	if (!is_struct(p) || G.dead) return;
-	var bx = 76;
 	if (p.left < 90 && global.frame mod 16 < 6) return;
-	// A tabuleta larga da pontuação, com o verde esticado 16 pixels para baixo: cabe o desenho com folga
-	// à volta e, por baixo dele, a barra do tempo
-	fd_piece("board_points", 0, 0, 64, 4, bx, 0, 64, SAFE, 6);
-	fd_piece("board_points", 0, 0, 64, 23, bx, SAFE, 64, 23, 6);
-	fd_piece("board_points", 0, 23, 64, 1, bx, SAFE + 23, 64, 16, 6);
-	fd_piece("board_points", 0, 23, 64, 25, bx, SAFE + 39, 64, 25, 6);
+	fd_frame(8, SAFE + 4, 56, 34);
 	var a = fd_art(p.name);
-	fd_draw(p.name, 0, bx + 32 - floor(a.w / 2), SAFE + 15 + floor((25 - a.h) / 2));
-	fd_rect(bx + 15, SAFE + 43, 34, 5, fd_rgb(0x131313), 1);
-	// O tempo que resta, pintado como os algarismos da pontuação: prata com luz em cima e sombra em baixo
-	var left = ceil(32 * p.left / p.total);
-	fd_rect(bx + 16, SAFE + 44, left, 1, fd_rgb(0xc7cfdd), 1);
-	fd_rect(bx + 16, SAFE + 45, left, 1, fd_rgb(0x92a1b9), 1);
-	fd_rect(bx + 16, SAFE + 46, left, 1, fd_rgb(0x657392), 1);
+	fd_draw(p.name, 0, 28 - floor(a.w / 2), SAFE + 21 - floor(a.h / 2));
+	// O tempo que resta, a descer
+	var left = ceil(22 * p.left / p.total);
+	fd_rect(48, SAFE + 9, 7, 24, fd_rgb(0x131313), 1);
+	fd_rect(49, SAFE + 32 - left, 2, left, fd_rgb(0xffeb57), 1);
+	fd_rect(51, SAFE + 32 - left, 3, left, fd_rgb(0xffa214), 1);
 }
 
 function fd_button(name, dy) {
@@ -102,9 +115,9 @@ function fd_button(name, dy) {
 }
 
 // Um pato pelo centro do corpo, que é por onde roda e cresce
-function fd_duck(n, i, cx, cy, size, angle) {
+function fd_duck(n, i, cx, cy, size, angle, tint = c_white) {
 	var a = fd_art(global.ducks[n].sprite);
-	draw_sprite_ext(a.spr, clamp(floor(i), 0, a.n - 1), fd_snap(cx + global.sx), fd_snap(cy + global.sy), size, size, angle, c_white, 1);
+	draw_sprite_ext(a.spr, clamp(floor(i), 0, a.n - 1), fd_snap(cx + global.sx), fd_snap(cy + global.sy), size, size, angle, tint, 1);
 }
 
 function fd_draw_duck() {
@@ -114,10 +127,9 @@ function fd_draw_duck() {
 	if (g.shield) fd_draw("bubble", 0, DUCK_X - 21, TOP + g.y + hover - 21);
 }
 
-function fd_draw_bits() {
-	var g = G;
-	for (var i = 0; i < array_length(g.bits); i++) {
-		var b = g.bits[i];
+function fd_draw_bits(bits) {
+	for (var i = 0; i < array_length(bits); i++) {
+		var b = bits[i];
 		fd_rect(floor(b.x), TOP + floor(b.y), b.wide, b.wide > 1 ? 2 : 1, b.color, 1);
 	}
 }
@@ -160,7 +172,7 @@ function fd_draw_game() {
 	var crow = skies[g.sky] == "sky_night" ? "crow_night" : "crow";
 	var wings = [0, 1, 2, 1];
 	for (var i = 0; i < array_length(g.crows); i++) fd_draw(crow, wings[floor(g.crows[i].t) mod 4], g.crows[i].x - 21, TOP + g.crows[i].y - 22);
-	fd_draw_bits();
+	fd_draw_bits(g.bits);
 	// Moedas ganhas de uma vez, a subir
 	for (var i = 0; i < array_length(g.notes); i++) {
 		var n = g.notes[i];
@@ -177,11 +189,10 @@ function fd_draw_game() {
 	fd_points_board();
 	fd_power_board();
 	// O que se acabou de apanhar, por palavras
-	if (is_struct(g.label)) fd_draw(g.label.name, 0, fd_round((W - fd_art(g.label.name).w) / 2), SAFE + 60 - max(0, g.label.left - 74));
+	if (is_struct(g.label)) fd_draw(g.label.name, 0, fd_round((W - fd_art(g.label.name).w) / 2), SAFE + 48 - max(0, g.label.left - 74));
 	if (is_struct(g.coinBoard)) {
 		var by = VIEW_H - g.coinBoard.up;
-		fd_draw("board_coins", fd_board_for(SV.coins, [0, 4, 9, 10]), 6, by);
-		fd_number("numbers2", SV.coins, 30, by + 16, 1);
+		fd_sign("coin", SV.coins, 8, by + 15);
 	}
 	if (!g.paused) {
 		fd_button("pause", 0);
@@ -202,17 +213,21 @@ function fd_end_top() {
 
 function fd_draw_end() {
 	var g = G;
-	var panel = fd_art("end_panel");
-	var px = (W - panel.w) / 2;
+	var px = 16;
 	// Cai de cima, passa um pouco do sítio e volta
 	var k = min(1, g.fin / LANDED) - 1;
 	var drop = fd_round((2.4 * k * k * k + 1.4 * k * k) * 260);
 	var py = fd_end_top() + drop;
 
 	fd_rect(0, 0, W, VIEW_H, make_color_rgb(12, 46, 68), min(0.55, g.fin / 40));
-	fd_piece("board_points", 20, 0, 7, 1, px + 24, 0, 7, py);
-	fd_piece("board_points", 20, 0, 7, 1, px + panel.w - 31, 0, 7, py);
-	fd_draw("end_panel", 0, px, py);
+	fd_frame(px, py, 184, 106);
+	// O lugar da medalha e as linhas entre os números
+	fd_rect(px + 17, py + 34, 36, 44, fd_rgb(0x131313), 1);
+	fd_rect(px + 18, py + 35, 34, 42, fd_rgb(0x0c2e44), 1);
+	for (var i = 0; i < 34; i++) {
+		fd_rect(px + 64 + i * 3, py + 55, 2, 1, fd_rgb(0x0c2e44), 1);
+		fd_rect(px + 64 + i * 3, py + 74, 2, 1, fd_rgb(0x0c2e44), 1);
+	}
 
 	// O pato de patas para o ar em cima do quadro, com estrelas à roda
 	var duck = global.ducks[SV.skin];
@@ -220,7 +235,7 @@ function fd_draw_end() {
 	// Assenta no que tiver mais alto: a cabeça ou o chapéu
 	var hat = duck.crown - (a.oy - 13);
 	var fx = W / 2 - 1;
-	var fy = fd_snap(py + 2 + duck.crown);
+	var fy = fd_snap(py + 1 + duck.crown);
 	draw_sprite_ext(a.spr, 0, fx, fy - a.oy, 1, -1, 0, c_white, 1);
 	var cross = [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]];
 	for (var i = 0; i < 5; i++) fd_rect(fx + 3 + cross[i][0], fy - (a.oy - 9 + cross[i][1]) - 1, 1, 1, fd_rgb(0x131313), 1);
@@ -266,52 +281,13 @@ function fd_draw_count() {
 }
 
 function fd_draw_pause() {
-	var panel = fd_art("pause_panel");
-	var px = (W - panel.w) / 2;
 	var py = fd_pause_top();
 	fd_rect(0, 0, W, VIEW_H, make_color_rgb(12, 46, 68), 0.55);
-	fd_piece("board_points", 20, 0, 7, 1, px + 24, 0, 7, py);
-	fd_piece("board_points", 20, 0, 7, 1, px + panel.w - 31, 0, 7, py);
-	fd_draw("pause_panel", 0, px, py);
+	fd_frame(48, py, 120, 50);
 	fd_draw("pause_title", 0, fd_round((W - fd_art("pause_title").w) / 2), py + 17);
 	fd_button("leave", 0);
 	fd_button("resume", 0);
 	fd_button("mute", 0);
-}
-
-function fd_draw_shop() {
-	fd_background("wallpaper02");
-	var shelf = global.shelf;
-	var places = array_length(shelf);
-	var mid = fd_shown();
-	for (var step = -1; step <= 1; step++) {
-		var n = shelf[(SHOP.place + step + places) mod places];
-		fd_duck(n, (step == 0 && SHOP.wing >= 0) ? SHOP.wing : 0, 104 + step * 144 + SHOP.dx, TOP + 136, 2, 0);
-	}
-	// As tábuas do original repetem-se de 18 em 18 pixels, com a junta nas linhas 6 e 7: continuam daí
-	for (var dy = TOP + 6 - 18; dy > -18; dy -= 18) fd_piece("wallpaper03", 0, 366, 216, 18, 0, dy, 216, 18);
-	for (var dy = TOP + H; dy < VIEW_H; dy += 18) fd_piece("wallpaper03", 0, 366, 216, 18, 0, dy, 216, 18);
-	fd_draw("wallpaper03", 0, 0, TOP);
-
-	// Um ponto por pato; o aceso é o que está à vista
-	for (var i = 0; i < places; i++) fd_piece("dots", i == SHOP.place ? 0 : 11, 0, 5, 5, 108 - places * 4 + 1 + i * 8, TOP + 202, 5, 5);
-	fd_button("exit", 0);
-	fd_button("previous", 0);
-	fd_button("next", 0);
-
-	// A aba do preço só existe enquanto há preço
-	if (!fd_owned(mid)) {
-		var price = global.ducks[mid].price;
-		var n = fd_digits(price);
-		fd_draw("price_tag", n - 1, 59, TOP + 274);
-		fd_number_ending(price, 59 + 49 - floor((n * 8 + 21) / 2) + n * 8 - 1, TOP + 282);
-	}
-	fd_button("buy", 0);
-
-	// Sem moedas que cheguem, o saldo abana
-	var no = SHOP.short > 0 ? fd_round(sin(SHOP.short * 1.6) * 2) : 0;
-	fd_draw("board_store_coins", fd_digits(SV.coins) - 1, 124, TOP + 26);
-	fd_number_ending(SV.coins, 164 + no, TOP + 31);
 }
 
 function fd_draw_transition() {

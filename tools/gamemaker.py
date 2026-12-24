@@ -21,7 +21,8 @@ SPACE = uuid.UUID('6f1d2b0e-5c0a-4d43-9a57-2f9f0c1d7a11')
 IDE = '2024.14.4.222'
 
 # Desenhos do jogo web que a versão GameMaker não usa
-SKIP = {'button_buy', 'button_buy_text', 'board_record', 'text_start'}
+SKIP = {'button_buy', 'button_buy_text', 'board_record', 'text_start', 'board_points', 'board_coins', 'board_store_coins', 'end_panel',
+        'pause_panel', 'price_tag', 'dots', 'wallpaper02', 'wallpaper03', 'button_next', 'button_previous'}
 
 # Onde fica o centro do corpo de cada pato, que é por onde ele roda
 def origin(name, w):
@@ -40,7 +41,7 @@ def folder(name):
         return 'botoes'
     if name.startswith(('wallpaper', 'sky_', 'trunk_', 'transition', 'lake', 'reeds', 'lily')):
         return 'cenario'
-    if name.startswith(('board_', 'numbers', 'label_', 'name_', 'text_', 'end_', 'pause_', 'price_', 'count', 'dots', 'logo', 'medal')):
+    if name.startswith(('frame', 'numbers', 'label_', 'name_', 'text_', 'end_', 'pause_', 'price_', 'count', 'dots', 'logo', 'medal')):
         return 'tabuletas'
     return 'jogo'
 

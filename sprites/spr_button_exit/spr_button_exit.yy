@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_button_exit",
   "bboxMode": 0,
-  "bbox_bottom": 36,
+  "bbox_bottom": 29,
   "bbox_left": 0,
-  "bbox_right": 35,
+  "bbox_right": 29,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -29,7 +29,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 37,
+  "height": 30,
   "HTile": false,
   "layers": [
     {
@@ -172,5 +172,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 36,
+  "width": 30,
 }

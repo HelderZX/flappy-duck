@@ -4,7 +4,7 @@
 function fd_button_on(name) {
 	switch (name) {
 		case "play": case "store": case "sound": return global.screen == "home";
-		case "exit": case "previous": case "next": case "buy": return global.screen == "shop";
+		case "exit": case "buy": return global.screen == "shop";
 		case "pause": return global.screen == "game" && !G.dead && !G.paused && G.intro >= INTRO;
 		case "leave": case "resume": case "mute": return fd_on_break();
 		case "home": case "again": case "shop": return global.screen == "game" && fd_is_over();
@@ -17,10 +17,8 @@ function fd_button_at(name) {
 		case "sound": return [26, fd_menu_row() + 6];
 		case "play": return [66, fd_menu_row()];
 		case "store": return [160, fd_menu_row() + 6];
-		case "exit": return [26, TOP + 26];
-		case "previous": return [44, TOP + 217];
-		case "next": return [128, TOP + 217];
-		case "buy": return [44, TOP + 296];
+		case "exit": return [8, SAFE + 6];
+		case "buy": return [fd_buy_x(), VIEW_H - 52];
 		case "pause": return [180, SAFE + 6];
 		case "leave": return [16, fd_pause_top() + 60];
 		case "resume": return [66, fd_pause_top() + 60];
@@ -40,8 +38,6 @@ function fd_button_art(name) {
 		case "sound": return ["sound_small", SV.sound ? 0 : 2];
 		case "mute": return ["sound", SV.sound ? 0 : 2];
 		case "exit": return ["exit", 0];
-		case "previous": return ["previous", 0];
-		case "next": return ["next", 0];
 		case "buy": return ["choose", !fd_owned(fd_shown()) ? 0 : (fd_shown() == SV.skin ? 4 : 2)];
 		case "pause": return ["pause", 0];
 		case "leave": case "home": return ["home", 0];
@@ -56,8 +52,6 @@ function fd_button_run(name) {
 		case "store": case "shop": fd_go_to(fd_open_shop); break;
 		case "sound": case "mute": fd_toggle_sound(); break;
 		case "exit": case "home": fd_go_to(fd_go_home); break;
-		case "previous": fd_turn(-1); break;
-		case "next": fd_turn(1); break;
 		case "buy": fd_buy(); break;
 		case "pause": fd_pause(); break;
 		case "leave": fd_leave(); break;
@@ -76,7 +70,7 @@ function fd_button_under(px, py) {
 		var a = fd_art("button_" + fd_button_art(name)[0]);
 		// Os botões pequenos respondem ao dedo numa área maior do que o desenho. A pausa mais ainda: a meio
 		// da partida, um toque que falha por pouco tem de contar
-		var pad = name == "pause" ? 18 : ((name == "store" || name == "sound") ? 6 : 0);
+		var pad = name == "pause" ? 18 : ((name == "store" || name == "sound" || name == "exit") ? 6 : 0);
 		if (px > at[0] - 2 - pad && px < at[0] + a.w + 2 + pad && py > at[1] - 3 - pad && py < at[1] + a.h + 3 + pad) return name;
 	}
 	return "";
@@ -120,6 +114,10 @@ function fd_pointer_up(px, py) {
 	global.held = "";
 	if (!is_struct(global.transition)) {
 		if (global.screen == "shop" && abs(px - from.x) > 24 && name == "") fd_turn(px < from.x ? 1 : -1);
+		else if (global.screen == "shop" && name == "" && from.name == "") {
+			var cell = fd_cell_under(px, py);
+			if (cell >= 0 && cell == fd_cell_under(from.x, from.y)) fd_look(cell);
+		}
 		else if (name != "") global.pending = { name: name, left: 6 };
 		else if (from.home && from.name == "" && global.screen == "home") fd_play();
 	}
