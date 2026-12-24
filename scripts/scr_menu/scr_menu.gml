@@ -98,7 +98,11 @@ function fd_step_menu() {
 	}
 	// Pousado, sacode as asas de vez em quando
 	m.rest--;
-	if (m.rest <= 0) { m.wing = 0; m.rest = 200 + floor(fd_random() * 240); }
+	if (m.rest <= 0) {
+		m.wing = 0;
+		m.rest = 200 + floor(fd_random() * 240);
+		if (global.screen == "home") fd_sound("quack_small");
+	}
 	for (var i = 0; i < array_length(m.swimmers); i++) {
 		var s = m.swimmers[i];
 		if (s.wait > 0 && (s.x < -25 || s.x > W + 25)) { s.wait--; continue; }

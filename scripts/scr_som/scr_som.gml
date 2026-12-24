@@ -46,8 +46,14 @@ function fd_sounds_init() {
 	fd_sound_add("medal", [[784, 784, 0.16, 1, 0.12, 0], [988, 988, 0.16, 1, 0.12, 0.07], [1175, 1175, 0.16, 1, 0.12, 0.14], [1568, 1568, 0.16, 1, 0.12, 0.21]]);
 	fd_sound_add("tap", [[440, 520, 0.05, 1, 0.1, 0]]);
 	fd_sound_add("no", [[170, 130, 0.14, 0, 0.05, 0]]);
+	// O grasnar: sobe depressa e cai devagar, com a voz presa no nariz
+	fd_sound_add("quack", [[340, 480, 0.045, 3, 0.15, 0, 1], [480, 310, 0.17, 3, 0.15, 0.045, 0.55], [240, 155, 0.17, 2, 0.04, 0.045, 0.55]]);
+	fd_sound_add("quack_small", [[420, 560, 0.035, 3, 0.09, 0, 1], [560, 400, 0.1, 3, 0.09, 0.035, 0.5]]);
+	fd_sound_add("cricket", [[4300, 4300, 0.022, 1, 0.022, 0, 0.6], [4300, 4300, 0.022, 1, 0.022, 0.04, 0.6], [4300, 4300, 0.022, 1, 0.022, 0.08, 0.6]]);
 }
 
+// Cada nota: de que tom a que tom, duração, onda (0 quadrada, 1 triangular, 2 serra, 3 pulso estreito),
+// volume, quando começa e, se for preciso, a parte da nota que se aguenta cheia antes de se apagar
 function fd_sound_add(name, notes) {
 	var rate = 22050;
 	var seconds = 0;
@@ -60,6 +66,7 @@ function fd_sound_add(name, notes) {
 		var first = floor(note[5] * rate);
 		var count = floor(time * rate);
 		var fade = 0.0001 / volume;
+		var hold = array_length(note) > 6 ? note[6] : 0;
 		var phase = 0;
 		for (var i = 0; i < count; i++) {
 			var t = i / count;
@@ -67,8 +74,9 @@ function fd_sound_add(name, notes) {
 			var v;
 			if (wave == 0) v = phase < 0.5 ? 1 : -1;
 			else if (wave == 1) v = phase < 0.25 ? 4 * phase : (phase < 0.75 ? 2 - 4 * phase : 4 * phase - 4);
-			else v = 2 * frac(phase + 0.5) - 1;
-			mix[first + i] += v * volume * power(fade, t);
+			else if (wave == 2) v = 2 * frac(phase + 0.5) - 1;
+			else v = phase < 0.12 ? 1 : -0.14;
+			mix[first + i] += v * volume * (t < hold || hold >= 1 ? 1 : power(fade, (t - hold) / (1 - hold)));
 		}
 	}
 	var data = buffer_create(total * 2, buffer_fixed, 2);

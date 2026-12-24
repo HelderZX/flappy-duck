@@ -53,6 +53,7 @@ function fd_buy() {
 		return;
 	}
 	SV.skin = n;
+	if (owned) fd_sound("quack_small");
 	SHOP.wing = 0;
 	SHOP.hop = 12;
 	fd_store();

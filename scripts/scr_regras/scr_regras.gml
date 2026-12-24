@@ -69,6 +69,7 @@ function fd_go_home() {
 	global.screen = "home";
 	global.scroll = 0;
 	global.frame = 0;
+	global.chirp = 60;
 	fd_new_menu();
 }
 
@@ -92,6 +93,11 @@ function fd_step() {
 			var next = t.next;
 			next();
 		} else if (!t.out && t.sub < 0) global.transition = undefined;
+	}
+	// À noite ouvem-se grilos, a espaços desiguais
+	if (global.screen == "game" ? (G.sky == NIGHT && !G.paused) : MENU.sky == NIGHT) {
+		global.chirp--;
+		if (global.chirp <= 0) { fd_sound("cricket"); global.chirp = 70 + (global.frame * 7) mod 90; }
 	}
 	if (global.screen == "game") fd_step_game();
 	else if (global.screen == "home") fd_step_menu();
@@ -396,6 +402,7 @@ function fd_die() {
 	g.vsp = -2.5;
 	fd_burst(DUCK_X, g.y, 14, global.ducks[SV.skin].feathers, 2, 0.015);
 	fd_sound("hit");
+	fd_sound("quack");
 }
 
 // Tela do fim: o quadro cai, os pontos contam até ao total e só depois aparece a medalha
