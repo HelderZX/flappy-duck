@@ -105,6 +105,10 @@ function fd_test_step() {
 			G.points = 30; G.first = DUSK + SKIES - 2; G.sky = DUSK; G.crows = [];
 			fd_crow_in(G, 150, 110, -1);
 			fd_test_shot("tarde_corvos");
+			// E a noite, com o escudo posto
+			G.first = NIGHT + SKIES - 2; G.sky = NIGHT; G.crows = []; G.shield = true;
+			fd_test_shot("noite");
+			G.shield = false;
 			G.points = was[0]; G.first = was[1]; G.sky = was[2]; G.crows = was[3];
 			fd_die();
 		}
