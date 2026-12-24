@@ -68,7 +68,7 @@ def signs(icon):
 
 VIEW = (60, 36)       # o canto do fundo que o menu mostra: o mesmo que MENU_X e MENU_Y no jogo
 SHORE = 262           # linha da margem
-LAKE = (300, 196)     # chega ao fundo do ecrã mais comprido, com largura para deslizar no arranque da partida
+LAKE = (312, 196)     # chega ao fundo do ecrã mais comprido, com 6 pixels a mais de cada lado para ondular e largura para deslizar no arranque da partida
 SKIES = [('wallpaper01', '#0a4a72', '#5fb4d9'), ('sky_dusk', '#3a2a58', '#f0a070'),
          ('sky_night', '#0a1a40', '#6f86c8'), ('sky_dawn', '#4a5c8c', '#f2c8c4')]
 
@@ -93,13 +93,13 @@ def lake(wall, deep, light):
     for top, thick, shift in edges:
         row = max(0, SHORE + VIEW[1] - 1 - round(top * 1.15) - 8)
         for x in range(w):
-            c = src.getpixel(((x + VIEW[0] + shift) % src.width, row))
+            c = src.getpixel(((x - 6 + VIEW[0] + shift) % src.width, row))
             c = mix(c, rgb(deep), .38)
             for j in range(thick):
                 if top + j < h:
                     px[x, top + j] = c
     # Riscos de luz: curtos e juntos ao fundo, compridos e soltos à frente
-    for _ in range(120):
+    for _ in range(45):
         y = int(rnd.random() ** 1.3 * h)
         size = 3 + rnd.randint(0, 5) + y // 14
         x = rnd.randint(-size, w)

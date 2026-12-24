@@ -130,28 +130,56 @@ function fd_draw_swimmer(name, cx, water, dir, beat) {
 	fd_draw(name, (floor(global.frame / 26 + beat) mod 2) + (dir < 0 ? 2 : 0), cx - floor(a.w / 2), water - (a.h - 12) + bob);
 }
 
+// O reflexo ondula em faixas, mais largas e mais soltas quanto mais perto, com brilhos que acendem e apagam
+function fd_draw_water(slid, shore) {
+	var a = fd_art("lake");
+	fd_piece("lake", 0, 0, a.w, 5, -6 - slid, shore, a.w, 5, MENU.sky);
+	var row = 5;
+	while (row < a.h && shore + row < VIEW_H) {
+		var thick = min(a.h - row, 2 + floor(row / 45));
+		var sway = fd_round(sin(global.frame / 26 + row * 0.3) * (1.2 + row / 45));
+		fd_piece("lake", 0, row, a.w, thick, -6 - slid + sway, shore + row, a.w, thick, MENU.sky);
+		row += thick;
+	}
+	var lights = [0x9fdcf5, 0xf7b98a, 0x8fa6e0, 0xffe3df];
+	var light = fd_rgb(lights[MENU.sky]);
+	for (var i = 0; i < 26; i++) {
+		// Cada brilho vive 150 passos e volta a nascer noutro sítio
+		var age = global.frame + i * 47;
+		var life = (age mod 150) / 150;
+		var turn = floor(age / 150) + i * 13;
+		var near = frac(turn * 0.618);
+		var long = fd_round(sin(life * pi) * (5 + near * 11));
+		var gx = frac(turn * 0.377 + i * 0.21) * (W + 60) - 20 + life * 8;
+		fd_rect(fd_round(gx - long / 2 - slid), shore + 9 + fd_round(near * near * 150), long, 1, light, 0.55 * sin(life * pi));
+	}
+}
+
 // slid: quanto o mundo já andou para a esquerda; sink: quanto o lago já desceu
 function fd_draw_lake(slid, sink) {
 	var m = MENU;
 	var shore = TOP + SHORE + sink;
 	var deep = fd_menu_row() - TOP - SHORE;
-	fd_draw("lake", m.sky, -slid, shore);
+	fd_draw_water(slid, shore);
 	fd_draw("reeds", 0, 5 - slid, shore - 15);
 	fd_draw("reeds", 0, 197 - slid, shore - 12);
-	fd_draw("lily", 1, 180 - slid, shore + deep * 0.3 - 6);
+	fd_draw("lily", 1, 180 - slid, shore + deep * 0.3 - 6 + fd_round(sin(global.frame / 30)));
 	// O tronco do pato escolhido, cortado na linha de água
 	var wet = shore + fd_round(deep * 0.2);
 	var tall = SHORE - PERCH + fd_round(deep * 0.2);
 	fd_piece("trunk_down", 0, 0, 48, tall, LEFT_ON - 24 - slid, wet - tall, 48, tall);
-	fd_rect(LEFT_ON - 16 - slid, wet, 32, 1, fd_rgb(0xbfe3f2), 0.8);
-	fd_rect(LEFT_ON - 11 - slid, wet + 2, 22, 1, fd_rgb(0xbfe3f2), 0.4);
+	// A água a bater no tronco: um anel que abre e se desfaz
+	fd_rect(LEFT_ON - 15 - slid, wet, 30, 1, fd_rgb(0xbfe3f2), 0.8);
+	var ring = (global.frame mod 110) / 110;
+	var open = fd_round(12 + ring * 12);
+	fd_rect(LEFT_ON - open - slid, wet + 2 + fd_round(ring * 2), open * 2, 1, fd_rgb(0xbfe3f2), 0.5 * (1 - ring));
 	// Do fundo para a frente, para os de trás ficarem tapados pelos da frente
 	var at = [0.36, 0.6, 0.78];
 	for (var i = 0; i < 3; i++) {
 		var s = m.swimmers[i];
 		if (s.n >= 0) fd_draw_swimmer("swim_" + global.ducks[s.n].sprite, s.x - slid, shore + fd_round(deep * at[i]), s.dir, i);
 	}
-	fd_draw("lily", 0, 16 - slid, shore + deep * 0.72);
+	fd_draw("lily", 0, 16 - slid, shore + deep * 0.72 + fd_round(sin(global.frame / 30 + 2)));
 	for (var i = 0; i < 3; i++) fd_draw_swimmer("swim_duckling", m.brood.x - m.brood.dir * i * 15 - slid, shore + fd_round(deep * 0.9), m.brood.dir, i * 0.7);
 }
 
