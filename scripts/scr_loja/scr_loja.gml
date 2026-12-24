@@ -1,6 +1,7 @@
 // A loja: o pato à vista em cima do tronco e, em baixo, todos os patos por ordem de preço.
 
-#macro CELL_W 48
+#macro COLUMNS 3
+#macro CELL_W 64
 #macro CELL_H 40
 
 function fd_open_shop() {
@@ -58,7 +59,7 @@ function fd_buy() {
 }
 
 function fd_shop_rows() {
-	return ceil(array_length(global.shelf) / 4);
+	return ceil(array_length(global.shelf) / COLUMNS);
 }
 
 function fd_shop_top() {
@@ -72,9 +73,9 @@ function fd_shop_perch() {
 
 // O canto de cada lugar; a última fila fica ao centro
 function fd_cell_at(i) {
-	var row = floor(i / 4);
-	var inside = min(4, array_length(global.shelf) - row * 4);
-	return [W / 2 - inside * CELL_W / 2 + (i mod 4) * CELL_W, fd_shop_top() + 4 + row * CELL_H];
+	var row = floor(i / COLUMNS);
+	var inside = min(COLUMNS, array_length(global.shelf) - row * COLUMNS);
+	return [W / 2 - inside * CELL_W / 2 + (i mod COLUMNS) * CELL_W, fd_shop_top() + 4 + row * CELL_H];
 }
 
 function fd_cell_under(px, py) {
@@ -111,9 +112,9 @@ function fd_draw_shop() {
 		var seen = i == s.place;
 		if (seen) fd_rect(at[0] + 1, at[1] + 1, CELL_W - 2, CELL_H - 2, fd_rgb(0xc7cfdd), 1);
 		fd_rect(at[0] + 2, at[1] + 2, CELL_W - 4, CELL_H - 4, fd_rgb(seen ? 0x1e6f7d : 0x0c2e44), 1);
-		fd_duck(n, 0, at[0] + 24, at[1] + 23, 1, 0, fd_owned(n) ? c_white : fd_rgb(seen ? 0x9ab0b8 : 0x5a7480));
-		if (n == SV.skin) fd_draw("check", 0, at[0] + 34, at[1] + 28);
-		else if (!fd_owned(n) && SV.coins >= global.ducks[n].price) fd_draw("coin", 0, at[0] + 25, at[1] + 17);
+		fd_duck(n, 0, at[0] + CELL_W / 2, at[1] + 23, 1, 0, fd_owned(n) ? c_white : fd_rgb(seen ? 0x9ab0b8 : 0x5a7480));
+		if (n == SV.skin) fd_draw("check", 0, at[0] + CELL_W - 14, at[1] + 28);
+		else if (!fd_owned(n) && SV.coins >= global.ducks[n].price) fd_draw("coin", 0, at[0] + CELL_W - 23, at[1] + 17);
 	}
 
 	fd_button("exit", 0);

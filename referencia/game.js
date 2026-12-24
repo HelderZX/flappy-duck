@@ -17,10 +17,6 @@ const DUCKS = [
   { sprite: 'duck04', price: 125, feathers: ['#92a1b9', '#657392'] },
   { sprite: 'duck05', price: 400, feathers: ['#ea323c', '#c42430'] },
   { sprite: 'duck06', price: 800, feathers: ['#ffffff', '#92a1b9'] },
-  { sprite: 'duck_mandarim', price: 40, feathers: ['#ffa214', '#1e6f50', '#622461'] },
-  { sprite: 'duck_barcelos', price: 1000, feathers: ['#272727', '#ea323c', '#ffc825', '#0098dc'] },
-  { sprite: 'duck_galaxia', price: 1200, feathers: ['#ca52c9', '#94fdff', '#ffffff'] },
-  { sprite: 'duck_fenix', price: 1500, feathers: ['#ffeb57', '#ffa214', '#ea323c'] },
 ]
 const SHELF = DUCKS.map((_, n) => n).sort((a, b) => DUCKS[a].price - DUCKS[b].price)
 const DUCK_X = 32

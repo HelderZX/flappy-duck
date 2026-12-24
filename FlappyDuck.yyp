@@ -392,30 +392,6 @@
     },
     {
       "id": {
-        "name": "spr_duck_barcelos",
-        "path": "sprites/spr_duck_barcelos/spr_duck_barcelos.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_duck_fenix",
-        "path": "sprites/spr_duck_fenix/spr_duck_fenix.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_duck_galaxia",
-        "path": "sprites/spr_duck_galaxia/spr_duck_galaxia.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_duck_mandarim",
-        "path": "sprites/spr_duck_mandarim/spr_duck_mandarim.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_end_title",
         "path": "sprites/spr_end_title/spr_end_title.yy",
       },
@@ -712,30 +688,6 @@
       "id": {
         "name": "spr_swim_duck06",
         "path": "sprites/spr_swim_duck06/spr_swim_duck06.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_swim_duck_barcelos",
-        "path": "sprites/spr_swim_duck_barcelos/spr_swim_duck_barcelos.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_swim_duck_fenix",
-        "path": "sprites/spr_swim_duck_fenix/spr_swim_duck_fenix.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_swim_duck_galaxia",
-        "path": "sprites/spr_swim_duck_galaxia/spr_swim_duck_galaxia.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_swim_duck_mandarim",
-        "path": "sprites/spr_swim_duck_mandarim/spr_swim_duck_mandarim.yy",
       },
     },
     {

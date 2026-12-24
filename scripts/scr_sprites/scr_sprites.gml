@@ -27,10 +27,6 @@ function fd_art_init() {
 	fd_art_add("duck04", spr_duck04);
 	fd_art_add("duck05", spr_duck05);
 	fd_art_add("duck06", spr_duck06);
-	fd_art_add("duck_barcelos", spr_duck_barcelos);
-	fd_art_add("duck_fenix", spr_duck_fenix);
-	fd_art_add("duck_galaxia", spr_duck_galaxia);
-	fd_art_add("duck_mandarim", spr_duck_mandarim);
 	fd_art_add("end_title", spr_end_title);
 	fd_art_add("feather", spr_feather);
 	fd_art_add("frame", spr_frame);
@@ -81,10 +77,6 @@ function fd_art_init() {
 	fd_art_add("swim_duck04", spr_swim_duck04);
 	fd_art_add("swim_duck05", spr_swim_duck05);
 	fd_art_add("swim_duck06", spr_swim_duck06);
-	fd_art_add("swim_duck_barcelos", spr_swim_duck_barcelos);
-	fd_art_add("swim_duck_fenix", spr_swim_duck_fenix);
-	fd_art_add("swim_duck_galaxia", spr_swim_duck_galaxia);
-	fd_art_add("swim_duck_mandarim", spr_swim_duck_mandarim);
 	fd_art_add("swim_duckling", spr_swim_duckling);
 	fd_art_add("transition", spr_transition);
 	fd_art_add("trunk_down", spr_trunk_down);

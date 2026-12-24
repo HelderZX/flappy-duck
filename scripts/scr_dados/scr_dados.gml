@@ -32,8 +32,8 @@ function fd_init() {
 	// Em ecrãs de toque o GameMaker conta dois toques seguidos como um clique do botão direito: o segundo
 	// toque não chegava ao jogo como toque. Desligado, cada toque é um toque
 	device_mouse_dbclick_enable(false);
-	// Cada pato: desenho, preço, a cor das penas que solta ao bater e a linha onde começa a cabeça
-	// ou a crista. A posição na lista é o que fica guardado no progresso, por isso os novos entram
+	// Cada pato: desenho, preço, a cor das penas que solta ao bater e a linha onde começa a cabeça.
+	// A posição na lista é o que fica guardado no progresso, por isso os novos entram
 	// sempre no fim; a loja é que os põe por preço.
 	global.ducks = [
 		{ sprite: "duck01", price: 0, crown: 2, feathers: [0xffffff, 0xc7cfdd] },
@@ -42,10 +42,6 @@ function fd_init() {
 		{ sprite: "duck04", price: 125, crown: 0, feathers: [0x92a1b9, 0x657392] },
 		{ sprite: "duck05", price: 400, crown: 2, feathers: [0xea323c, 0xc42430] },
 		{ sprite: "duck06", price: 800, crown: 2, feathers: [0xffffff, 0x92a1b9] },
-		{ sprite: "duck_mandarim", price: 40, crown: 14, feathers: [0xffa214, 0x1e6f50, 0x622461] },
-		{ sprite: "duck_barcelos", price: 1000, crown: 10, feathers: [0x272727, 0xea323c, 0xffc825, 0x0098dc] },
-		{ sprite: "duck_galaxia", price: 1200, crown: 14, feathers: [0xca52c9, 0x94fdff, 0xffffff] },
-		{ sprite: "duck_fenix", price: 1500, crown: 10, feathers: [0xffeb57, 0xffa214, 0xea323c] },
 	];
 	// A prateleira da loja: os patos por ordem de preço
 	global.shelf = [];

@@ -1,7 +1,7 @@
 // Progresso guardado e sons.
 
 function fd_load() {
-	global.save = { v: 2, record: 0, coins: 0, skin: 0, owned: [true], sound: true };
+	global.save = { record: 0, coins: 0, skin: 0, owned: [true], sound: true };
 	if (global.lcg != 0 || !file_exists("save.json")) return;
 	try {
 		var file = file_text_open_read("save.json");
@@ -10,17 +10,14 @@ function fd_load() {
 		if (is_numeric(old[$ "record"])) SV.record = old.record;
 		if (is_numeric(old[$ "coins"])) SV.coins = old.coins;
 		if (is_array(old[$ "owned"])) SV.owned = old.owned;
-		var skin = is_numeric(old[$ "skin"]) ? old.skin : 0;
-		if (!is_numeric(old[$ "v"])) {
-			// Progresso de quando havia mais quatro patos, do lugar 7 ao 10: saem da lista e o que custaram volta em moedas
-			var paid = [200, 300, 500, 600];
-			for (var i = 0; i < 4 && array_length(SV.owned) > 7; i++) {
-				if (SV.owned[7] == true) SV.coins = min(MAX_COINS, SV.coins + paid[i]);
-				array_delete(SV.owned, 7, 1);
-			}
-			skin = skin > 10 ? skin - 4 : (skin >= 7 ? 0 : skin);
+		if (is_numeric(old[$ "skin"]) && old.skin < array_length(global.ducks)) SV.skin = old.skin;
+		// Já houve mais oito patos, do lugar 6 em diante: quem os comprou recebe as moedas de volta
+		var paid = [40, 200, 300, 500, 600, 1000, 1200, 1500];
+		var ducks = array_length(global.ducks);
+		for (var i = ducks; i < array_length(SV.owned); i++) {
+			if (SV.owned[i] == true && i - ducks < 8) SV.coins = min(MAX_COINS, SV.coins + paid[i - ducks]);
 		}
-		if (skin < array_length(global.ducks)) SV.skin = skin;
+		if (array_length(SV.owned) > ducks) array_resize(SV.owned, ducks);
 		if (is_bool(old[$ "sound"])) SV.sound = old.sound;
 	} catch (problem) {
 		// com o ficheiro estragado começa-se do zero
