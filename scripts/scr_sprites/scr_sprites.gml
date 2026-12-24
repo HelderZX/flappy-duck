@@ -38,6 +38,15 @@ function fd_art_init() {
 	fd_art_add("end_title", spr_end_title);
 	fd_art_add("feather", spr_feather);
 	fd_art_add("frame", spr_frame);
+	fd_art_add("fundo_ceu", spr_fundo_ceu);
+	fd_art_add("fundo_chao", spr_fundo_chao);
+	fd_art_add("fundo_longe", spr_fundo_longe);
+	fd_art_add("fundo_mata", spr_fundo_mata);
+	fd_art_add("fundo_meia", spr_fundo_meia);
+	fd_art_add("fundo_meio", spr_fundo_meio);
+	fd_art_add("fundo_nuvens", spr_fundo_nuvens);
+	fd_art_add("fundo_perto", spr_fundo_perto);
+	fd_art_add("fundo_serra", spr_fundo_serra);
 	fd_art_add("hourglass", spr_hourglass);
 	fd_art_add("label_coins", spr_label_coins);
 	fd_art_add("label_points", spr_label_points);
@@ -61,9 +70,6 @@ function fd_art_init() {
 	fd_art_add("pixel", spr_pixel);
 	fd_art_add("plus", spr_plus);
 	fd_art_add("reeds", spr_reeds);
-	fd_art_add("sky_dawn", spr_sky_dawn);
-	fd_art_add("sky_dusk", spr_sky_dusk);
-	fd_art_add("sky_night", spr_sky_night);
 	fd_art_add("star", spr_star);
 	fd_art_add("swim_duck01", spr_swim_duck01);
 	fd_art_add("swim_duck02", spr_swim_duck02);
@@ -83,7 +89,20 @@ function fd_art_init() {
 	fd_art_add("transition", spr_transition);
 	fd_art_add("trunk_down", spr_trunk_down);
 	fd_art_add("trunk_up", spr_trunk_up);
-	fd_art_add("wallpaper01", spr_wallpaper01);
+}
+
+function fd_layers() {
+	return [
+		{ name: "fundo_ceu", y: -66, speed: 0, drift: 0 },
+		{ name: "fundo_nuvens", y: 146, speed: 0.06, drift: 0.03 },
+		{ name: "fundo_longe", y: 164, speed: 0.14, drift: 0 },
+		{ name: "fundo_meia", y: 168, speed: 0.26, drift: 0 },
+		{ name: "fundo_serra", y: 142, speed: 0.45, drift: 0 },
+		{ name: "fundo_mata", y: 228, speed: 0.65, drift: 0 },
+		{ name: "fundo_meio", y: 226, speed: 0.85, drift: 0 },
+		{ name: "fundo_perto", y: 232, speed: 1.1, drift: 0 },
+		{ name: "fundo_chao", y: 318, speed: 1.4, drift: 0 },
+	];
 }
 
 function fd_art_add(name, spr) {

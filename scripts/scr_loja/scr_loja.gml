@@ -94,7 +94,7 @@ function fd_buy_x() {
 
 function fd_draw_shop() {
 	var s = SHOP;
-	fd_background(global.skies[MENU.sky], -MENU_Y);
+	fd_background(MENU.sky, -MENU_Y);
 	fd_draw_water(0, TOP + SHORE);
 
 	// O pato visto de perto, no mesmo tronco do menu

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import fundo
 import menu
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,7 +23,7 @@ IDE = '2024.14.4.222'
 
 # Desenhos do jogo web que a versão GameMaker não usa
 SKIP = {'button_buy', 'button_buy_text', 'board_record', 'text_start', 'board_points', 'board_coins', 'board_store_coins', 'end_panel',
-        'pause_panel', 'price_tag', 'dots', 'wallpaper02', 'wallpaper03', 'button_next', 'button_previous'}
+        'pause_panel', 'price_tag', 'dots', 'wallpaper01', 'wallpaper02', 'wallpaper03', 'sky_dusk', 'sky_night', 'sky_dawn', 'button_next', 'button_previous'}
 
 # Onde fica o centro do corpo de cada pato, que é por onde ele roda
 def origin(name, w):
@@ -39,7 +40,7 @@ def folder(name):
         return 'patos'
     if name.startswith('button_'):
         return 'botoes'
-    if name.startswith(('wallpaper', 'sky_', 'trunk_', 'transition', 'lake', 'reeds', 'lily')):
+    if name.startswith(('fundo_', 'trunk_', 'transition', 'lake', 'reeds', 'lily')):
         return 'cenario'
     if name.startswith(('frame', 'numbers', 'label_', 'name_', 'text_', 'end_', 'pause_', 'price_', 'count', 'dots', 'logo', 'medal')):
         return 'tabuletas'
@@ -131,6 +132,10 @@ def sprites():
     cut = lambda name: [sheet.crop((x, y, x + atlas[name]['w'], y + atlas[name]['h'])) for x, y in atlas[name]['f']]
     art = {name: cut(name) for name in atlas if name not in SKIP}
     art.update(menu.drawings(cut, [name for name in atlas if name.startswith('duck')]))
+    # O fundo: cada camada é um sprite com quatro quadros, um por hora do dia
+    skies = [fundo.layers(sky) for sky in range(4)]
+    art.update({'fundo_' + same[0]['name']: [layer['im'] for layer in same] for same in zip(*skies)})
+    layers = '\n'.join(f"\t\t{{ name: \"fundo_{la['name']}\", y: {la['y']}, speed: {la['speed']}, drift: {la.get('drift', 0)} }}," for la in skies[0])
     for name, frames in art.items():
         made[sprite(name, frames, folder(name))] = folder(name)
     # Um pixel branco, para pintar retângulos com a medida exata
@@ -143,6 +148,7 @@ def sprites():
         '// Feito por tools/gamemaker.py a partir dos desenhos: não editar à mão.\n\n'
         f'#macro VERSION {VERSION}\n\n'
         'function fd_art_init() {\n\tglobal.art = {};\n' + lines + '\n}\n\n'
+        'function fd_layers() {\n\treturn [\n' + layers + '\n\t];\n}\n\n'
         'function fd_art_add(name, spr) {\n'
         '\tglobal.art[$ name] = { spr: spr, w: sprite_get_width(spr), h: sprite_get_height(spr), n: sprite_get_number(spr),\n'
         '\t\tox: sprite_get_xoffset(spr), oy: sprite_get_yoffset(spr) };\n}\n\n'

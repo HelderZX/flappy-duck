@@ -32,7 +32,7 @@ Tap, click or press **Space** to flap. Get past the trunks, collect coins and sp
 
 Everything comes out of the one GameMaker project. `referencia/` holds the earlier JavaScript version: it is where the sprite sheet lives and it is not published. `android/` is the old app that wrapped that version, kept until GameMaker builds the Android package.
 
-The project files are generated: `python tools/gamemaker.py` cuts `referencia/sprites.png` into sprites and writes the `.yy` files. Drawings retouched by hand go in `origem/retoques/` and are laid over the sheet. The home screen art (lake, swimming ducks, record sign) is drawn by `tools/menu.py`. Game code lives in `scripts/`, and `extensions/ext_browser/` has the little that only the browser needs (touches in order, screen density, leaving the tab).
+The project files are generated: `python tools/gamemaker.py` cuts `referencia/sprites.png` into sprites and writes the `.yy` files. Drawings retouched by hand go in `origem/retoques/` and are laid over the sheet. The home screen art (lake, swimming ducks, signs) is drawn by `tools/menu.py`. The scenery is drawn by `tools/fundo.py`, one sprite per layer with a frame for each time of day. Game code lives in `scripts/`, and `extensions/ext_browser/` has the little that only the browser needs (touches in order, screen density, leaving the tab).
 
 Tests: with `FD_TEST` set to `fotos`, `fotos,alto` or `maratona` the game plays by itself and saves a picture of each screen. `node tools/browser.js` does the same with the browser export and `python tools/compara.py` compares the two sets.
 

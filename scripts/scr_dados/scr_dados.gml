@@ -7,6 +7,8 @@
 #macro EASY_GAP 14       // folga a mais no primeiro tronco, que se perde ao longo dos sete primeiros
 #macro MAX_COINS 9999
 #macro DUCK_X 32
+#macro SKIES 4            // horas do dia: dia, tarde, noite, manhã
+#macro NIGHT 2
 #macro SKY_EVERY 15      // pontos até a hora do dia mudar
 #macro CROW_FROM 10      // pontos a partir dos quais aparecem corvos
 #macro SWAY_FROM 25      // pontos a partir dos quais há troncos que se mexem
@@ -54,14 +56,8 @@ function fd_init() {
 		array_insert(global.shelf, at, n);
 	}
 
-	// Horas do dia, com a cor que continua o desenho para cima e para baixo
-	global.skies = ["wallpaper01", "sky_dusk", "sky_night", "sky_dawn"];
-	global.edges = {
-		wallpaper01: [0x006bac, 0x0a2638],
-		sky_dusk: [0x4a306e, 0x241e3e],
-		sky_night: [0x080e26, 0x061a3e],
-		sky_dawn: [0x5c74b2, 0x202c4c],
-	};
+	// As camadas do fundo, da mais longe para a mais perto (tools/fundo.py desenha-as e diz estes números)
+	global.layers = fd_layers();
 
 	// O que se apanha, e quantos passos dura
 	global.power_names = ["bubble_small", "magnet", "hourglass", "feather"];

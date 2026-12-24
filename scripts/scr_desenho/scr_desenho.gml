@@ -37,13 +37,24 @@ function fd_number_ending(n, right, dy) {
 	fd_number("numbers2", n, right - (fd_digits(n) * 8 - 1) / 2, dy, 1);
 }
 
-function fd_background(name, dy = 0) {
-	var w = fd_art(name).w;
-	for (var dx = -(global.scroll mod w); dx < W; dx += w) fd_draw(name, 0, dx, TOP + dy);
-	// Acima e abaixo do desenho continua a cor da primeira e da última linha
-	var edges = global.edges[$ name];
-	fd_rect(0, 0, W, TOP + dy, fd_rgb(edges[0]), global.alpha);
-	fd_rect(0, TOP + H + dy, W, VIEW_H, fd_rgb(edges[1]), global.alpha);
+// O fundo, do mais longe para o mais perto: cada camada anda ao seu passo e tem um quadro por hora do dia.
+// Ao mudar de hora, `next` aparece por cima camada a camada, para nunca se ver um pinheiro transparente.
+function fd_background(sky, dy = 0, next = 0, fade = 0) {
+	var layers = global.layers;
+	for (var i = 0; i < array_length(layers); i++) {
+		var l = layers[i];
+		var w = fd_art(l.name).w;
+		// Uma folga à esquerda para o tremor do choque
+		var from = -((global.scroll * l.speed + global.frame * l.drift) mod w);
+		if (from > -8) from -= w;
+		for (var dx = from; dx < W + 8; dx += w) {
+			fd_draw(l.name, sky, dx, TOP + l.y + dy);
+			if (fade <= 0) continue;
+			global.alpha = fade;
+			fd_draw(l.name, next, dx, TOP + l.y + dy);
+			global.alpha = 1;
+		}
+	}
 }
 
 function fd_trunk_up(tx, ty) {
@@ -145,13 +156,7 @@ function fd_draw_game() {
 		global.sx = random(1) < 0.5 ? -g.shake.size : g.shake.size;
 		global.sy = random(1) < 0.5 ? -g.shake.size : g.shake.size;
 	}
-	var skies = global.skies;
-	fd_background(skies[g.sky]);
-	if (g.skyFade > 0) {
-		global.alpha = g.skyFade / 120;
-		fd_background(skies[(g.first + floor(g.points / SKY_EVERY)) mod array_length(skies)]);
-		global.alpha = 1;
-	}
+	fd_background(g.sky, 0, (g.first + floor(g.points / SKY_EVERY)) mod SKIES, g.skyFade / 120);
 
 	if (!g.dead && !(g.safe > 0 && global.frame mod 8 < 4)) fd_draw_duck();
 	for (var i = 0; i < array_length(g.trunks); i++) {
@@ -169,7 +174,7 @@ function fd_draw_game() {
 		var a = fd_art(it.name);
 		fd_draw(it.name, 0, it.x - a.w / 2, TOP + it.y - a.h / 2);
 	}
-	var crow = skies[g.sky] == "sky_night" ? "crow_night" : "crow";
+	var crow = g.sky == NIGHT ? "crow_night" : "crow";
 	var wings = [0, 1, 2, 1];
 	for (var i = 0; i < array_length(g.crows); i++) fd_draw(crow, wings[floor(g.crows[i].t) mod 4], g.crows[i].x - 21, TOP + g.crows[i].y - 22);
 	fd_draw_bits(g.bits);

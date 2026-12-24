@@ -458,6 +458,60 @@
     },
     {
       "id": {
+        "name": "spr_fundo_ceu",
+        "path": "sprites/spr_fundo_ceu/spr_fundo_ceu.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_chao",
+        "path": "sprites/spr_fundo_chao/spr_fundo_chao.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_longe",
+        "path": "sprites/spr_fundo_longe/spr_fundo_longe.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_mata",
+        "path": "sprites/spr_fundo_mata/spr_fundo_mata.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_meia",
+        "path": "sprites/spr_fundo_meia/spr_fundo_meia.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_meio",
+        "path": "sprites/spr_fundo_meio/spr_fundo_meio.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_nuvens",
+        "path": "sprites/spr_fundo_nuvens/spr_fundo_nuvens.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_perto",
+        "path": "sprites/spr_fundo_perto/spr_fundo_perto.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_fundo_serra",
+        "path": "sprites/spr_fundo_serra/spr_fundo_serra.yy",
+      },
+    },
+    {
+      "id": {
         "name": "spr_hourglass",
         "path": "sprites/spr_hourglass/spr_hourglass.yy",
       },
@@ -596,24 +650,6 @@
     },
     {
       "id": {
-        "name": "spr_sky_dawn",
-        "path": "sprites/spr_sky_dawn/spr_sky_dawn.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_sky_dusk",
-        "path": "sprites/spr_sky_dusk/spr_sky_dusk.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_sky_night",
-        "path": "sprites/spr_sky_night/spr_sky_night.yy",
-      },
-    },
-    {
-      "id": {
         "name": "spr_star",
         "path": "sprites/spr_star/spr_star.yy",
       },
@@ -724,12 +760,6 @@
       "id": {
         "name": "spr_trunk_up",
         "path": "sprites/spr_trunk_up/spr_trunk_up.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_wallpaper01",
-        "path": "sprites/spr_wallpaper01/spr_wallpaper01.yy",
       },
     },
   ],

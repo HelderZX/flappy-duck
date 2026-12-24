@@ -110,7 +110,7 @@ function fd_step_game() {
 	var pace = g.dead ? 1 : 0.2 + 0.8 * ease * ease * (3 - 2 * ease);
 	if (g.flash > 0) g.flash--;
 	if (g.bump > 0) g.bump--;
-	var sky = (g.first + floor(g.points / SKY_EVERY)) mod array_length(global.skies);
+	var sky = (g.first + floor(g.points / SKY_EVERY)) mod SKIES;
 	if (sky != g.sky) {
 		g.skyFade++;
 		if (g.skyFade >= 120) { g.sky = sky; g.skyFade = 0; }

@@ -12,6 +12,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import fundo
+
 INK = '#131313'
 CLEAR = (0, 0, 0, 0)
 
@@ -77,20 +79,35 @@ def exit_button(art):
 
 VIEW = (60, 36)       # o canto do fundo que o menu mostra: o mesmo que MENU_X e MENU_Y no jogo
 SHORE = 262           # linha da margem
+EDGE = 20             # folga para a ondulação
 LAKE = (312, 196)     # chega ao fundo do ecrã mais comprido, com 6 pixels a mais de cada lado para ondular e largura para deslizar no arranque da partida
-SKIES = [('wallpaper01', '#0a4a72', '#5fb4d9'), ('sky_dusk', '#3a2a58', '#f0a070'),
-         ('sky_night', '#0a1a40', '#6f86c8'), ('sky_dawn', '#4a5c8c', '#f2c8c4')]
+SKIES = [('#0a4a72', '#5fb4d9'), ('#3a2a58', '#f0a070'), ('#0a1a40', '#6f86c8'), ('#4a5c8c', '#f2c8c4')]
 
 
 def mix(a, b, k):
     return tuple(round(x + (y - x) * k) for x, y in zip(a[:3], b[:3])) + (255,)
 
 
-def lake(wall, deep, light):
+def mirrored(sky):
+    """O fundo tal como o menu o mostra, sem as nuvens, que andam sozinhas. Começa EDGE pixels à esquerda do ecrã."""
+    out = Image.new('RGBA', (LAKE[0] + 2 * EDGE, SHORE + VIEW[1] + 60))
+    for la in fundo.layers(sky):
+        if la.get('drift'):
+            continue
+        im = la['im']
+        for x in range(-EDGE - round(VIEW[0] * la['speed']) % im.width - im.width, LAKE[0] + EDGE, im.width):
+            if x + im.width > -EDGE:
+                whole = Image.new('RGBA', out.size)
+                whole.paste(im, (x + EDGE, la['y']))
+                out.alpha_composite(whole)
+    return out
+
+
+def lake(sky, deep, light):
     """O fundo virado ao contrário, a ondular mais quanto mais perto de quem olha."""
     w, h = LAKE
     rnd = random.Random(7)
-    src = wall.convert('RGBA')
+    src = mirrored(sky)
     out = Image.new('RGBA', (w, h))
     px = out.load()
     band = 0
@@ -102,7 +119,7 @@ def lake(wall, deep, light):
     for top, thick, shift in edges:
         row = max(0, SHORE + VIEW[1] - 1 - round(top * 1.15) - 8)
         for x in range(w):
-            c = src.getpixel(((x - 6 + VIEW[0] + shift) % src.width, row))
+            c = src.getpixel((x - 6 + EDGE + shift, row))
             c = mix(c, rgb(deep), .38)
             for j in range(thick):
                 if top + j < h:
@@ -116,7 +133,7 @@ def lake(wall, deep, light):
             if 0 <= x + i < w:
                 px[x + i, y] = mix(px[x + i, y], rgb(light), .16 if i in (0, size - 1) else .30)
     # Margem: erva escura com a linha de água clara
-    earth = src.getpixel((VIEW[0], SHORE + VIEW[1] + 40))
+    earth = src.getpixel((EDGE, SHORE + VIEW[1] + 40))
     for x in range(w):
         tall = 1 + round(1.2 + math.sin(x / 9) + math.sin(x / 4.1 + 2) * .8)
         for j in range(max(1, tall)):
@@ -227,7 +244,7 @@ def drawings(art, ducks):
     """Todos os desenhos do menu. `art(nome)` devolve os quadros de um desenho do jogo."""
     out = {
         'frame': [frame()], 'button_exit': exit_button(art),
-        'lake': [lake(art(name)[0], deep, light) for name, deep, light in SKIES],
+        'lake': [lake(sky, deep, light) for sky, (deep, light) in enumerate(SKIES)],
         'reeds': [reeds()], 'lily': [lily(False), lily(True)],
     }
     cv = Canvas(11, 10)

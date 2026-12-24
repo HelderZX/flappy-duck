@@ -187,11 +187,10 @@ function fd_draw_lake(slid, sink) {
 // baixo e o resto sai pelo lado mais perto
 function fd_draw_menu(away, slid) {
 	var m = MENU;
-	var sky = global.skies[m.sky];
-	fd_background(sky, -MENU_Y * (1 - away));
+	fd_background(m.sky, -MENU_Y * (1 - away));
 	if (is_struct(m.crow)) {
 		var wings = [0, 1, 2, 1];
-		fd_draw(sky == "sky_night" ? "crow_night" : "crow", wings[floor(m.crow.t) mod 4], m.crow.x - 21 - slid, TOP + m.crow.y - 22 + sin(m.crow.t / 3) * 4);
+		fd_draw(m.sky == NIGHT ? "crow_night" : "crow", wings[floor(m.crow.t) mod 4], m.crow.x - 21 - slid, TOP + m.crow.y - 22 + sin(m.crow.t / 3) * 4);
 	}
 	fd_draw_lake(slid, away * (VIEW_H - TOP - PERCH + 4));
 	fd_draw("logo", 0, 48, TOP + 48 + sin(global.frame / 45) * 3 - away * (TOP + 124));
