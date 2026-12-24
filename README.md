@@ -33,6 +33,8 @@ Everything comes out of the one GameMaker project. `referencia/` holds the earli
 
 The project files are generated: `python tools/gamemaker.py` cuts `referencia/sprites.png` into sprites and writes the `.yy` files. Drawings retouched by hand go in `origem/retoques/` and are laid over the sheet. Game code lives in `scripts/`, and `extensions/ext_browser/` has the little that only the browser needs (touches in order, screen density, leaving the tab).
 
+`python3 tools/skins.py` (needs Pillow) draws six ducks made from the game's own world into `origem/patos/`. They are not in the game yet.
+
 Tests: with `FD_TEST` set to `fotos`, `fotos,alto` or `maratona` the game plays by itself and saves a picture of each screen. `node tools/browser.js` does the same with the browser export and `python tools/compara.py` compares the two sets.
 
 ## 💻 Tech Stack
