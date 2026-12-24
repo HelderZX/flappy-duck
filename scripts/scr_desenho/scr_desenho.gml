@@ -234,10 +234,13 @@ function fd_draw_end(g) {
 	var hat = duck.crown - (a.oy - 13);
 	var py = fd_end_top() + drop;
 	var fx = W / 2 - 1;
-	var fy = fd_snap(py + 1 + duck.crown);
-	draw_sprite_ext(a.spr, 0, fx, fy - a.oy, 1, -1, 0, c_white, 1);
+	var fy = fd_snap(py + 1 + LIE_DOWN + duck.crown) - a.oy;
+	draw_sprite_ext(a.spr, 0, fx, fy, 1, -1, LIE_TILT, c_white, 1);
+	// Os olhos em cruz, inclinados com ele
+	var ex = 4.5 * dcos(LIE_TILT) + 7.5 * dsin(LIE_TILT);
+	var ey = 7.5 * dcos(LIE_TILT) - 4.5 * dsin(LIE_TILT);
 	var cross = [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]];
-	for (var i = 0; i < 5; i++) fd_rect(fx + 3 + cross[i][0], fy - (a.oy - 9 + cross[i][1]) - 1, 1, 1, fd_rgb(0x131313), 1);
+	for (var i = 0; i < 5; i++) fd_rect(fx + fd_round(ex - 1.5) + cross[i][0], fy + fd_round(ey - 1.5) + cross[i][1], 1, 1, fd_rgb(0x131313), 1);
 	for (var i = 0; i < 3; i++) {
 		var turn = g.fin / 16 + i * pi * 2 / 3;
 		fd_draw("star", 0, fd_round(fx + cos(turn) * 19), fd_round(py - 9 + hat + sin(turn) * 4));
@@ -343,7 +346,7 @@ function fd_draw_rise() {
 
 	// O salto: vira-se no ar, passa por cima do quadro e plana até ao sítio de jogar
 	var duck = global.ducks[SV.skin];
-	var from = fd_end_top() - TOP + 1 + duck.crown;
+	var from = fd_end_top() - TOP + 1 + LIE_DOWN + duck.crown;
 	var k = t * (2 - t);
 	k = lerp(k, t * t * (3 - 2 * t), 0.5);
 	var i0 = 1 - k;
@@ -353,7 +356,7 @@ function fd_draw_rise() {
 		var a = fd_art(duck.sprite);
 		var flip = r.t < 5 ? -1 + r.t * 0.17 : 0.15 + (r.t - 5) * 0.17;
 		// A linha de origem do desenho passa de um lado para o outro enquanto ele se vira
-		draw_sprite_ext(a.spr, 0, fd_snap(cx), fd_snap(TOP + cy - a.oy * (10 - r.t) / 10), 1, flip, 0, c_white, 1);
+		draw_sprite_ext(a.spr, 0, fd_snap(cx), fd_snap(TOP + cy - a.oy * (10 - r.t) / 10), 1, flip, LIE_TILT * (1 - r.t / 10), c_white, 1);
 	} else fd_duck(SV.skin, G.wing, cx, TOP + cy + sin(global.frame / 8) * 2 * t, 1, 12 * sin(t * pi));
 	var come = -60 * (1 - max(0, t * 2 - 1));
 	fd_points_board(come);

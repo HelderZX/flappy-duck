@@ -14,6 +14,8 @@
 #macro SWAY_FROM 25      // pontos a partir dos quais há troncos que se mexem
 #macro LANDED 30         // passos que o quadro do fim leva a cair
 #macro END_H 142         // altura do quadro do fim
+#macro LIE_TILT 10        // inclinação do pato deitado no quadro do fim
+#macro LIE_DOWN 2         // e quanto assenta para baixo da borda
 #macro MEDAL_AT 85       // passo da tela de fim em que aparece a medalha
 #macro COUNT 40          // passos de cada número da contagem
 #macro RISE 46           // passos do voo do quadro do fim até à partida nova
