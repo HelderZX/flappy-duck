@@ -19,16 +19,45 @@ function fd_new_game() {
 	global.screen = "game";
 	global.scroll = 0;
 	G = {
-		y: 200, vsp: 0, grv: 0, angle: 0, wing: -1, sinceFlap: 10, wait: 60,
-		// Começa parado, com a contagem de três segundos
-		playing: false, dead: false, deadFor: 0, paused: true, resuming: START_COUNT * 3, per: START_COUNT, back: BACK,
+		y: 200, vsp: 0, grv: 0, angle: 0, wing: -1, sinceFlap: 10, wait: 1,
+		playing: false, dead: false, deadFor: 0, paused: false, resuming: 0, back: BACK,
 		vel: 2, counter: 0, points: 0, trunks: [], coins: [], bits: [], nextY: 0, nextSway: 0, count: 0, notes: [], label: undefined,
 		items: [], crows: [], boost: undefined, shield: false, safe: 0, slow: 1,
 		freeze: 0, flash: 0, bump: 0, first: MENU.sky, sky: MENU.sky, skyFade: 0, // começa com o céu do menu
 		intro: INTRO, slid: 0, // só quem vem do menu faz o voo do tronco
+		rise: undefined, // e só quem joga outra vez levanta voo do quadro do fim
 		coinBoard: undefined, shake: undefined, oldRecord: SV.record, earned: 0, fin: 0,
 	};
 	G.nextY = fd_next_gap(-88, 2, false);
+}
+
+// Jogar outra vez: o pato levanta-se do quadro e a partida nova começa ali mesmo
+function fd_again() {
+	if (!fd_is_over() || is_struct(global.transition)) return;
+	var old = G;
+	var scroll = global.scroll;
+	fd_new_game();
+	global.scroll = scroll;
+	G.rise = { t: 0, old: old };
+	G.sky = old.sky; // e daí volta aos poucos ao céu do menu
+	G.vel = 0;
+	G.wait = 30;
+	fd_burst(W / 2, fd_end_top() - TOP - 6, 9, global.ducks[SV.skin].feathers, 1.6, 0.015);
+	fd_sound("flap");
+}
+
+function fd_step_rise() {
+	var g = G;
+	var r = g.rise;
+	r.t++;
+	var t = r.t / RISE;
+	g.vel = 2 * t * t * (3 - 2 * t);
+	if (g.wing < 0) g.wing = 0;
+	// O que sobrou da partida anterior sai de cena
+	for (var i = 0; i < array_length(r.old.trunks); i++) r.old.trunks[i].x -= g.vel;
+	for (var i = 0; i < array_length(r.old.crows); i++) { r.old.crows[i].x -= 4; r.old.crows[i].t += 0.16; }
+	if (r.t == 22) fd_sound("flap");
+	if (r.t >= RISE) g.rise = undefined;
 }
 
 // Muda de ecrã com a cortina a passar
@@ -77,7 +106,7 @@ function fd_start() {
 
 function fd_flap() {
 	var g = G;
-	if (g.dead || g.sinceFlap < 10 || g.intro < INTRO) return;
+	if (g.dead || g.sinceFlap < 10 || g.intro < INTRO || is_struct(g.rise)) return;
 	if (!g.playing) fd_start();
 	g.sinceFlap = 0;
 	g.vsp = -3.5;
@@ -96,9 +125,9 @@ function fd_step_game() {
 		if (g.resuming > 0 && !is_struct(global.transition)) {
 			var was = g.resuming;
 			g.resuming--;
-			if (was mod g.per == 1) {
+			if (was mod COUNT == 1) {
 				if (g.resuming > 0) fd_sound("tap");
-				else { g.paused = false; g.back = 0; if (g.per == START_COUNT) g.wait = 1; } // acabada a contagem inicial, o pato parte logo
+				else { g.paused = false; g.back = 0; }
 			}
 		}
 		return;
@@ -112,7 +141,7 @@ function fd_step_game() {
 	if (g.bump > 0) g.bump--;
 	var sky = (g.first + floor(g.points / SKY_EVERY)) mod SKIES;
 	if (sky != g.sky) {
-		g.skyFade++;
+		g.skyFade += g.dead ? 2 : 1; // acaba de mudar antes de se poder jogar outra vez
 		if (g.skyFade >= 120) { g.sky = sky; g.skyFade = 0; }
 	}
 	fd_step_bits(g.bits);
@@ -125,8 +154,9 @@ function fd_step_game() {
 		g.label.left--;
 		if (g.label.left <= 0) g.label = undefined;
 	}
-	if (g.wait > 0 && g.slid > 0 && g.wing < 0) g.wing = 0; // a voar enquanto espera
+	if (g.wait > 0 && g.wing < 0) g.wing = 0; // a voar enquanto espera
 	if (g.intro < INTRO) fd_step_intro();
+	else if (is_struct(g.rise)) fd_step_rise();
 	else if (g.wait > 0) {
 		g.wait--;
 		if (g.slid > 0 && g.wait > 0 && g.wait mod COUNT == 0) fd_sound("tap");
@@ -294,8 +324,8 @@ function fd_step_game() {
 		g.deadFor++;
 		if (g.deadFor > 45) {
 			g.fin++;
-			var shown = fd_count_up(g.points, 0);
-			if (shown > 0 && shown != fd_count_up(g.points, -1) && shown mod ceil(g.points / 12) == 0) fd_sound("tap");
+			var shown = fd_count_up(g, 0);
+			if (shown > 0 && shown != fd_count_up(g, -1) && shown mod ceil(g.points / 12) == 0) fd_sound("tap");
 			if (g.fin == MEDAL_AT && fd_medal_for(g.points) >= 0) fd_sound("medal");
 		}
 	}
@@ -375,8 +405,30 @@ function fd_medal_for(points) {
 	return medal;
 }
 
-function fd_count_up(total, ago) {
-	return fd_round(total * clamp((G.fin + ago - LANDED) / 45, 0, 1));
+function fd_count_up(g, ago) {
+	return fd_round(g.points * clamp((g.fin + ago - LANDED) / 45, 0, 1));
+}
+
+// O que está mais perto de se conseguir: a medalha seguinte, o recorde ou um pato da loja.
+// have de need; left é o que falta, em pontos ou em moedas.
+function fd_goal(g) {
+	var best = { kind: "all", n: 0, have: 1, need: 1 };
+	var list = [];
+	var medal = fd_medal_for(g.points) + 1;
+	if (medal < array_length(global.medals)) array_push(list, { kind: "medal", n: medal, have: g.points, need: global.medals[medal] });
+	if (g.oldRecord > 0 && g.points <= g.oldRecord) array_push(list, { kind: "record", n: 0, have: g.points, need: g.oldRecord + 1 });
+	for (var i = 0; i < array_length(global.shelf); i++) {
+		var n = global.shelf[i];
+		var price = global.ducks[n].price;
+		if (fd_owned(n)) continue;
+		// Um pato que passou a dar para comprar nesta partida passa à frente de tudo
+		if (SV.coins >= price && SV.coins - g.earned < price) return { kind: "buy", n: n, have: 1, need: 1 };
+		if (SV.coins < price) { array_push(list, { kind: "duck", n: n, have: SV.coins, need: price }); break; }
+	}
+	for (var i = 0; i < array_length(list); i++) {
+		if (best.kind == "all" || list[i].have / list[i].need > best.have / best.need) best = list[i];
+	}
+	return best;
 }
 
 function fd_on_break() {
@@ -392,7 +444,6 @@ function fd_pause() {
 function fd_resume() {
 	if (!fd_on_break()) return;
 	G.resuming = COUNT * 3;
-	G.per = COUNT;
 	fd_sound("tap");
 }
 

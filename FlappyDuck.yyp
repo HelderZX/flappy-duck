@@ -512,6 +512,54 @@
     },
     {
       "id": {
+        "name": "spr_goal_all",
+        "path": "sprites/spr_goal_all/spr_goal_all.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_goal_buy",
+        "path": "sprites/spr_goal_buy/spr_goal_buy.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_goal_coin",
+        "path": "sprites/spr_goal_coin/spr_goal_coin.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_goal_coins",
+        "path": "sprites/spr_goal_coins/spr_goal_coins.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_goal_missing",
+        "path": "sprites/spr_goal_missing/spr_goal_missing.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_goal_missing_one",
+        "path": "sprites/spr_goal_missing_one/spr_goal_missing_one.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_goal_point",
+        "path": "sprites/spr_goal_point/spr_goal_point.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_goal_points",
+        "path": "sprites/spr_goal_points/spr_goal_points.yy",
+      },
+    },
+    {
+      "id": {
         "name": "spr_hourglass",
         "path": "sprites/spr_hourglass/spr_hourglass.yy",
       },

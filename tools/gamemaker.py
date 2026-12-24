@@ -42,7 +42,7 @@ def folder(name):
         return 'botoes'
     if name.startswith(('fundo_', 'trunk_', 'transition', 'lake', 'reeds', 'lily')):
         return 'cenario'
-    if name.startswith(('frame', 'numbers', 'label_', 'name_', 'text_', 'end_', 'pause_', 'price_', 'count', 'dots', 'logo', 'medal')):
+    if name.startswith(('frame', 'goal_', 'numbers', 'label_', 'name_', 'text_', 'end_', 'pause_', 'price_', 'count', 'dots', 'logo', 'medal')):
         return 'tabuletas'
     return 'jogo'
 

@@ -5,7 +5,7 @@ function fd_button_on(name) {
 	switch (name) {
 		case "play": case "store": case "sound": return global.screen == "home";
 		case "exit": case "buy": return global.screen == "shop";
-		case "pause": return global.screen == "game" && !G.dead && !G.paused && G.intro >= INTRO;
+		case "pause": return global.screen == "game" && !G.dead && !G.paused && G.intro >= INTRO && !is_struct(G.rise);
 		case "leave": case "resume": case "mute": return fd_on_break();
 		case "home": case "again": case "shop": return global.screen == "game" && fd_is_over();
 	}
@@ -23,9 +23,9 @@ function fd_button_at(name) {
 		case "leave": return [16, fd_pause_top() + 60];
 		case "resume": return [66, fd_pause_top() + 60];
 		case "mute": return [156, fd_pause_top() + 60];
-		case "home": return [16, fd_end_top() + 114];
-		case "again": return [66, fd_end_top() + 114];
-		case "shop": return [156, fd_end_top() + 114];
+		case "home": return [16, fd_end_top() + END_H + 8];
+		case "again": return [66, fd_end_top() + END_H + 8];
+		case "shop": return [156, fd_end_top() + END_H + 8];
 	}
 	return [0, 0];
 }
@@ -56,7 +56,7 @@ function fd_button_run(name) {
 		case "pause": fd_pause(); break;
 		case "leave": fd_leave(); break;
 		case "resume": fd_resume(); break;
-		case "again": fd_go_to(fd_new_game); break;
+		case "again": fd_again(); break;
 		case "play": fd_play(); break;
 	}
 }
@@ -169,7 +169,7 @@ function fd_input() {
 		if (moving) return;
 		if (global.screen == "shop") fd_buy();
 		else if (global.screen == "home") fd_play();
-		else if (fd_is_over()) fd_go_to(fd_new_game);
+		else if (fd_is_over()) fd_again();
 		else if (G.paused) fd_resume();
 		else fd_press();
 	}

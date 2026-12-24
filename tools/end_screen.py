@@ -20,6 +20,14 @@ THIN = {
     't': ['.c.', '.c.', 'ccc', '.d.', '.d.', '.d.', '.dd'],
     's': ['', '', '.ccc', 'd...', '.cc.', '...d', 'ddd.'],
     'a': ['', '', '.ccc.', '....c', '.cccc', 'd...d', '.dddd'],
+    'á': ['...c.', '..c..', '.ccc.', '....c', '.cccc', 'd...d', '.dddd'],
+    'F': ['ccccc', 'd....', 'd....', 'cccc.', 'd....', 'd....', 'd....'],
+    'J': ['....c', '....c', '....c', '....d', 'd...d', 'd...d', '.ddd.'],
+    'l': ['c', 'c', 'c', 'd', 'd', 'd', 'd'],
+    'm': ['', '', 'cc.c.', 'c.c.c', 'd.d.d', 'd.d.d', 'd.d.d'],
+    'p': ['', '', 'cccc.', 'd...c', 'd...d', 'd...d', 'dddd.', 'd....', 'd....'],
+    'u': ['', '', 'c...c', 'c...c', 'd...d', 'd...d', '.dddd'],
+    ' ': ['..'],
 }
 
 # Letras gordas, no feitio dos algarismos do placar
@@ -43,7 +51,8 @@ FAT = {
 
 
 def label(word):
-    img = Image.new('RGBA', (len(word) * 6, 8))
+    tall = max(len(THIN[ch]) for ch in word) + 1
+    img = Image.new('RGBA', (len(word) * 6, tall))
     x = 0
     for ch in word:
         for y, row in enumerate(THIN[ch]):
@@ -51,11 +60,11 @@ def label(word):
                 if c != '.':
                     img.putpixel((x + i, y), PAL['l' if c == 'c' else 'm'] + (255,))
         x += max(map(len, THIN[ch])) + 1
-    img = img.crop((0, 0, x, 8))
+    img = img.crop((0, 0, x, tall))
     # A mesma sombra azul que o "Recorde" tem por dentro das letras
-    lit = {(i, j) for i in range(x) for j in range(8) if img.getpixel((i, j))[3]}
+    lit = {(i, j) for i in range(x) for j in range(tall) if img.getpixel((i, j))[3]}
     for i, j in lit:
-        if (i + 1, j + 1) not in lit and i + 1 < x and j + 1 < 8:
+        if (i + 1, j + 1) not in lit and i + 1 < x and j + 1 < tall:
             img.putpixel((i + 1, j + 1), NAVY)
     return img
 

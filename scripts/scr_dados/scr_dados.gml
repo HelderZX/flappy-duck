@@ -13,9 +13,10 @@
 #macro CROW_FROM 10      // pontos a partir dos quais aparecem corvos
 #macro SWAY_FROM 25      // pontos a partir dos quais há troncos que se mexem
 #macro LANDED 30         // passos que o quadro do fim leva a cair
+#macro END_H 142         // altura do quadro do fim
 #macro MEDAL_AT 85       // passo da tela de fim em que aparece a medalha
-#macro START_COUNT 60    // passos de cada número da contagem antes de a partida começar (3 segundos ao todo)
-#macro COUNT 40          // passos de cada número da contagem ao voltar da pausa
+#macro COUNT 40          // passos de cada número da contagem
+#macro RISE 46           // passos do voo do quadro do fim até à partida nova
 #macro BACK 150          // passos até o voo estar outra vez à velocidade normal
 
 #macro G global.game

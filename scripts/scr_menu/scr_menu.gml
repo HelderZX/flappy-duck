@@ -57,8 +57,6 @@ function fd_play() {
 	var scroll = global.scroll;
 	fd_new_game();
 	global.scroll = scroll;
-	G.paused = false;
-	G.resuming = 0;
 	G.intro = 0;
 	G.wait = COUNT * 3;
 	G.wing = 0;

@@ -47,6 +47,14 @@ function fd_art_init() {
 	fd_art_add("fundo_nuvens", spr_fundo_nuvens);
 	fd_art_add("fundo_perto", spr_fundo_perto);
 	fd_art_add("fundo_serra", spr_fundo_serra);
+	fd_art_add("goal_all", spr_goal_all);
+	fd_art_add("goal_buy", spr_goal_buy);
+	fd_art_add("goal_coin", spr_goal_coin);
+	fd_art_add("goal_coins", spr_goal_coins);
+	fd_art_add("goal_missing", spr_goal_missing);
+	fd_art_add("goal_missing_one", spr_goal_missing_one);
+	fd_art_add("goal_point", spr_goal_point);
+	fd_art_add("goal_points", spr_goal_points);
 	fd_art_add("hourglass", spr_hourglass);
 	fd_art_add("label_coins", spr_label_coins);
 	fd_art_add("label_points", spr_label_points);

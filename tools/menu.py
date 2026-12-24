@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image
 
 import fundo
+from end_screen import label
 
 INK = '#131313'
 CLEAR = (0, 0, 0, 0)
@@ -250,6 +251,10 @@ def drawings(art, ducks):
     cv = Canvas(11, 10)
     cv.stamp(DUCKLING, 0, 0, {'k': INK, 'Y': '#ffc825', 'L': '#ffeb57', 'S': '#ffa214', 'o': '#ed7614'})
     out['swim_duckling'] = afloat(cv.im, 9, 4)
+    # O que falta, no quadro do fim
+    for name, words in (('missing', 'Faltam'), ('missing_one', 'Falta'), ('points', 'pontos'), ('point', 'ponto'),
+                        ('coins', 'moedas'), ('coin', 'moeda'), ('buy', 'Já podes comprar'), ('all', 'Já tens tudo')):
+        out['goal_' + name] = [label(words)]
     cv = Canvas(10, 7)
     cv.stamp(CHECK, 0, 0, {'k': INK, 'G': '#5ac54f'})
     out['check'] = [cv.im]
