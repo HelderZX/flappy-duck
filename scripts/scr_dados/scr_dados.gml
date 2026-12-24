@@ -11,6 +11,8 @@
 #macro NIGHT 2
 #macro SKY_EVERY 15      // pontos até a hora do dia mudar
 #macro CROW_FROM 10      // pontos a partir dos quais aparecem corvos
+#macro LATE_FROM 25      // pontos a partir dos quais cada hora do dia traz a sua novidade
+#macro DUSK 1            // o céu da tarde
 #macro SWAY_FROM 25      // pontos a partir dos quais há troncos que se mexem
 #macro LANDED 30         // passos que o quadro do fim leva a cair
 #macro END_H 142         // altura do quadro do fim

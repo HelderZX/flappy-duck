@@ -98,7 +98,16 @@ function fd_test_step() {
 		}
 		if (n == 50050) fd_test_shot("contagem");
 		if (n == 50130) fd_test_shot("regresso");
-		if (G.points >= 12 && !G.dead) { fd_test_shot("jogo12"); fd_die(); }
+		if (G.points >= 12 && !G.dead) {
+			fd_test_shot("jogo12");
+			// A novidade de quem vai longe: dois corvos à tarde
+			var was = [G.points, G.first, G.sky, G.crows];
+			G.points = 30; G.first = DUSK + SKIES - 2; G.sky = DUSK; G.crows = [];
+			fd_crow_in(G, 150, 110, -1);
+			fd_test_shot("tarde_corvos");
+			G.points = was[0]; G.first = was[1]; G.sky = was[2]; G.crows = was[3];
+			fd_die();
+		}
 		if (G.dead && G.fin == 140) {
 			fd_test_shot("fim");
 			SV.coins = 250;

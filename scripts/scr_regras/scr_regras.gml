@@ -120,6 +120,13 @@ function fd_flap() {
 	fd_sound("flap");
 }
 
+// Um corvo; à tarde, com a partida já adiantada, vêm dois, o segundo atrás e um pouco mais afastado
+function fd_crow_in(g, cx, cy, side) {
+	var beat = fd_random() * 6;
+	array_push(g.crows, { x: cx, by: cy, y: cy, t: beat, heard: false });
+	if (g.sky == DUSK && g.points >= LATE_FROM) array_push(g.crows, { x: cx + 40, by: cy + side * 14, y: cy + side * 14, t: beat + 2, heard: true });
+}
+
 function fd_touches(l, r, t, b, cx, cy, reach) {
 	return r > cx - reach && l < cx + reach && b > cy - reach && t < cy + reach;
 }
@@ -213,7 +220,7 @@ function fd_step_game() {
 			var hy = (ty + g.nextY) / 2 + 278;
 			if (between < 0.16 && g.points >= CROW_FROM) {
 				var side = hy > 250 ? -1 : (hy < 130 ? 1 : (fd_random() < 0.5 ? -1 : 1));
-				array_push(g.crows, { x: hx, by: hy + side * 52, y: hy + side * 52, t: fd_random() * 6, heard: false });
+				fd_crow_in(g, hx, hy + side * 52, side);
 			} else if (between >= 0.16 && between < 0.28 && g.points >= 3) {
 				var names = [];
 				for (var i = 0; i < array_length(global.power_names); i++) {
