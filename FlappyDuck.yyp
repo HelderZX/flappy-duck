@@ -254,8 +254,14 @@
     },
     {
       "id": {
-        "name": "spr_board_home",
-        "path": "sprites/spr_board_home/spr_board_home.yy",
+        "name": "spr_board_home_coins",
+        "path": "sprites/spr_board_home_coins/spr_board_home_coins.yy",
+      },
+    },
+    {
+      "id": {
+        "name": "spr_board_home_record",
+        "path": "sprites/spr_board_home_record/spr_board_home_record.yy",
       },
     },
     {
@@ -538,12 +544,6 @@
       "id": {
         "name": "spr_logo",
         "path": "sprites/spr_logo/spr_logo.yy",
-      },
-    },
-    {
-      "id": {
-        "name": "spr_logo_front",
-        "path": "sprites/spr_logo_front/spr_logo_front.yy",
       },
     },
     {

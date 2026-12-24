@@ -21,7 +21,7 @@ SPACE = uuid.UUID('6f1d2b0e-5c0a-4d43-9a57-2f9f0c1d7a11')
 IDE = '2024.14.4.222'
 
 # Desenhos do jogo web que a versão GameMaker não usa
-SKIP = {'button_buy', 'button_buy_text', 'logo', 'board_record', 'text_start'}
+SKIP = {'button_buy', 'button_buy_text', 'board_record', 'text_start'}
 
 # Onde fica o centro do corpo de cada pato, que é por onde ele roda
 def origin(name, w):

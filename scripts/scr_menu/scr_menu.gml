@@ -1,10 +1,11 @@
-// O menu inicial: o pato escolhido sentado no U do logótipo e, no lago, os outros patos já comprados.
+// O menu inicial: o pato escolhido em cima de um tronco e, no lago, os outros patos já comprados.
 // Os desenhos são feitos em tools/menu.py.
 
 #macro MENU global.menu
 #macro MENU_X 60         // o canto do fundo que o menu mostra (o mesmo que VIEW em tools/menu.py)
 #macro MENU_Y 36
 #macro SHORE 262         // linha da margem do lago
+#macro PERCH 206         // topo do tronco onde está o pato
 #macro TAKEOFF 22        // passos entre o toque em Jogar e a cortina
 
 function fd_new_menu() {
@@ -47,7 +48,7 @@ function fd_swim_in(i) {
 	s.wait = 60 + floor(fd_random() * 240);
 }
 
-// Jogar: o pato salta do logótipo e só depois passa a cortina
+// Jogar: o pato levanta voo do tronco e só depois passa a cortina
 function fd_play() {
 	if (MENU.fly >= 0 || is_struct(global.transition)) return;
 	MENU.fly = 0;
@@ -125,6 +126,12 @@ function fd_draw_lake() {
 	fd_draw("reeds", 0, 5, shore - 15);
 	fd_draw("reeds", 0, 197, shore - 12);
 	fd_draw("lily", 1, 180, shore + deep * 0.3 - 6);
+	// O tronco do pato escolhido, cortado na linha de água
+	var wet = shore + fd_round(deep * 0.2);
+	var tall = wet - TOP - PERCH;
+	fd_piece("trunk_down", 0, 0, 48, tall, 84, TOP + PERCH, 48, tall);
+	fd_rect(92, wet, 32, 1, fd_rgb(0xbfe3f2), 0.8);
+	fd_rect(97, wet + 2, 22, 1, fd_rgb(0xbfe3f2), 0.4);
 	// Do fundo para a frente, para os de trás ficarem tapados pelos da frente
 	var at = [0.36, 0.6, 0.78];
 	for (var i = 0; i < 3; i++) {
@@ -146,22 +153,12 @@ function fd_draw_home() {
 	}
 	fd_draw_lake();
 
-	// O logótipo flutua, e cede um pouco quando o pato salta
-	var lx = 44;
-	var float = global.frame / 45;
-	var ly = TOP + (SV.record > 0 ? 42 : 50) + sin(float) * 2.5 + ((m.fly >= 0 && m.fly < 12) ? sin(m.fly / 12 * pi) * 3 : 0);
-	if (SV.record > 0) fd_draw_record(ly + 72 + sin(float - 0.5) * 1.5);
-	fd_draw("logo", 0, lx, ly);
-	if (m.fly < 0) fd_duck(SV.skin, m.wing < 0 ? 0 : m.wing, lx + 47, ly + 48, 1, 0);
-	fd_draw("logo_front", 0, lx, ly);
-	for (var i = 0; i < array_length(m.bits); i++) {
-		var b = m.bits[i];
-		fd_rect(floor(lx + 47 + b.x), floor(ly + 48 + b.y), 3, 2, b.color, 1);
-	}
+	fd_draw("logo", 0, 48, TOP + 48 + sin(global.frame / 45) * 3);
 
+	if (SV.record > 0) fd_draw_sign("board_home_record", SV.record, 8);
 	if (SV.coins > 0) {
-		fd_draw("board_store_coins", fd_digits(SV.coins) - 1, 151, SAFE + 8);
-		fd_number_ending(SV.coins, 191, SAFE + 13);
+		var digits = fd_digits(SV.coins);
+		fd_draw_sign("board_home_coins", SV.coins, W - 8 - fd_art("board_home_coins").w + (4 - digits) * 8);
 	}
 	fd_button("sound", 0);
 	fd_button("play", 0);
@@ -172,15 +169,17 @@ function fd_draw_home() {
 	var left = fd_round((W - wide) / 2);
 	fd_draw("label_version", 0, left, VIEW_H - 15);
 	fd_number("numbers2", VERSION, left + pre + (wide - pre) / 2, VIEW_H - 15, 1);
-	if (m.fly >= 0) fd_duck(SV.skin, m.wing < 0 ? 0 : m.wing, lx + 47 + m.x, ly + 48 + m.y, 1, clamp(-m.vsp * 5, -10, 15));
+	for (var i = 0; i < array_length(m.bits); i++) {
+		var b = m.bits[i];
+		fd_rect(floor(108 + b.x), floor(TOP + PERCH - 8 + b.y), 3, 2, b.color, 1);
+	}
+	fd_duck(SV.skin, m.wing < 0 ? 0 : m.wing, 108 + m.x, TOP + PERCH - 8 + m.y, 1, m.fly < 0 ? 0 : clamp(-m.vsp * 5, -10, 15));
 }
 
-// O recorde pendurado no logótipo, com a melhor medalha que já deu
-function fd_draw_record(dy) {
-	var medal = fd_medal_for(SV.record);
-	var cx = medal >= 0 ? 94 : 108;
-	fd_draw("board_home", 0, 62, dy);
-	fd_draw("label_record", 0, cx - 20, dy + 18);
-	fd_number("numbers2", SV.record, cx, dy + 27, 1);
-	if (medal >= 0) fd_draw("medal", medal, 121, dy + 10);
+// Os quadros têm todos a largura do de quatro algarismos, com a placa encostada à esquerda
+function fd_draw_sign(name, n, dx) {
+	var digits = fd_digits(n);
+	fd_draw(name, digits - 1, dx, SAFE + 8);
+	var right = dx + fd_art(name).w - (4 - digits) * 8 - 8;
+	fd_number_ending(n, right, SAFE + 15);
 }

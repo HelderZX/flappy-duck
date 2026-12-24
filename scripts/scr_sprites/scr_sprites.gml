@@ -5,7 +5,8 @@
 function fd_art_init() {
 	global.art = {};
 	fd_art_add("board_coins", spr_board_coins);
-	fd_art_add("board_home", spr_board_home);
+	fd_art_add("board_home_coins", spr_board_home_coins);
+	fd_art_add("board_home_record", spr_board_home_record);
 	fd_art_add("board_points", spr_board_points);
 	fd_art_add("board_store_coins", spr_board_store_coins);
 	fd_art_add("bubble", spr_bubble);
@@ -53,7 +54,6 @@ function fd_art_init() {
 	fd_art_add("lake", spr_lake);
 	fd_art_add("lily", spr_lily);
 	fd_art_add("logo", spr_logo);
-	fd_art_add("logo_front", spr_logo_front);
 	fd_art_add("magnet", spr_magnet);
 	fd_art_add("medal", spr_medal);
 	fd_art_add("medal_empty", spr_medal_empty);
