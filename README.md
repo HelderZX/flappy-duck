@@ -2,7 +2,7 @@
 
 A Flappy Bird-style game built with GameMaker Studio. Guide your duck through obstacles, collect coins, and unlock new skins in the store!
 
-▶️ **Play it:** https://flappy-duck.helderzx.com
+▶️ **Play it:** https://flappy-duck.helderzx.com/jogo/
 
 ## ✨ Features
 
@@ -27,7 +27,7 @@ Tap, click or press **Space** to flap. Get past the trunks, collect coins and sp
 | Version | Where | How |
 |---|---|---|
 | Windows | `FlappyDuck.yyp` | `powershell -File tools\compilar.ps1`; the game ends up in `build\windows\` |
-| Browser | `web/` | `powershell -File tools\compilar.ps1 browser`, then `python tools/pagina.py`. `web/` is what GameMaker exports and what the site serves |
+| Browser | `web/` | `powershell -File tools\compilar.ps1 browser`, then `python tools/pagina.py`. `web/` is what the site serves: the landing page from `pagina/site/`, with the game GameMaker exports in `web/jogo/`. `python tools/pagina.py entrada` redoes only the landing page |
 | Android | `FlappyDuck.yyp` | From GameMaker, with the Android paths and the signing key set in its preferences |
 
 Everything comes out of the one GameMaker project. `referencia/` holds the earlier JavaScript version: it is where the sprite sheet lives and it is not published. `android/` is the old app that wrapped that version, kept until GameMaker builds the Android package.

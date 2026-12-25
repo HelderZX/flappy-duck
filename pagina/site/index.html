@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flappy Duck</title>
+<meta name="description" content="Bate as asas, passa entre os troncos e apanha moedas para comprar patos novos.">
+<meta name="theme-color" content="#0067a6">
+<meta property="og:type" content="website"><meta property="og:url" content="https://flappy-duck.helderzx.com/"><meta property="og:title" content="Flappy Duck"><meta property="og:description" content="Bate as asas, passa entre os troncos e apanha moedas para comprar patos novos."><meta property="og:image" content="https://flappy-duck.helderzx.com/partilha.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="a/icon.png">
+<style>
+@font-face{font-family:Figtree;src:url(letras/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+@font-face{font-family:"Jersey 15";src:url(letras/jersey15.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--navy:#0a2638;--k:3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0067a6;color:#fff;font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+h1,h2,h3{font-family:"Jersey 15",Figtree,sans-serif;font-weight:400;line-height:.95;margin:0;text-wrap:balance}
+h1{font-size:clamp(46px,5.4vw,64px)}h2{font-size:clamp(44px,5vw,60px)}h3{font-size:31px}
+h1,h2,h3,.sky{text-shadow:0 2px 0 #0a2638,0 0 14px #0a263880}
+p{margin:0;max-width:44ch;text-wrap:balance}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid #ffeb57;outline-offset:4px}
+img{max-width:100%;height:auto;image-rendering:pixelated}
+section{padding:clamp(72px,11vh,130px) max(5vw,16px);display:grid;align-content:center;justify-items:center;min-height:100vh;gap:28px}
+section>*{width:100%;max-width:1120px}
+.board{border:16px solid transparent;border-image:url(a/board.png) 28 fill/16px;image-rendering:pixelated}
+
+/* abertura */
+#topo{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:clamp(24px,5vw,80px);padding-block:clamp(28px,5vh,64px);justify-content:center}
+.lead{align-self:center;max-width:480px;display:grid;gap:20px;justify-items:start}
+.lead .logo{width:min(390px,84vw);display:block;margin-bottom:8px}
+.phones{width:auto;display:flex;align-items:center}
+.phone{position:relative;flex:none;background:#101015;box-shadow:inset 0 0 0 2px #55555f,0 26px 50px #03101c80}
+.ios{--w:clamp(230px,min(26vw,39vh),320px);width:var(--w);padding:9px;border-radius:calc(var(--w)*.17);z-index:1}
+.and{--w:clamp(196px,min(22vw,33vh),272px);width:var(--w);padding:8px;border-radius:calc(var(--w)*.1);margin-left:calc(var(--w)*-.2);align-self:flex-end}
+.phone>canvas,.phone>img{display:block;width:100%;aspect-ratio:216/468}
+.ios>canvas{border-radius:calc(var(--w)*.135);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.and>img{border-radius:calc(var(--w)*.07);image-rendering:auto}
+.phone::before{content:"";position:absolute;left:50%;transform:translateX(-50%);background:#08080b;z-index:1;pointer-events:none}
+.ios::before{width:29%;height:calc(var(--w)*.082);top:calc(var(--w)*.075);border-radius:99px}
+.and::before{width:calc(var(--w)*.05);aspect-ratio:1;top:calc(var(--w)*.075);border-radius:50%}
+
+/* jogar */
+.go-play{display:inline-flex;align-items:center;justify-content:center;min-height:66px;min-width:180px;padding:0 14px 5px;border:14px solid transparent;border-image:url(a/btn0.png) 44 fill/22px;color:#20253f;font:400 36px/.9 "Jersey 15",sans-serif;text-decoration:none;text-shadow:none}
+.go-play:active{border-image-source:url(a/btn1.png);translate:0 2px}
+
+/* sprites em tiras */
+.sp{display:block;width:calc(var(--sw)*var(--k)*1px);height:calc(var(--sh)*var(--k)*1px);background:0 0/calc(var(--sw)*var(--n)*var(--k)*1px) 100% no-repeat;image-rendering:pixelated}
+@keyframes strip{to{background-position-x:calc(var(--sw)*var(--n)*var(--k)*-1px)}}
+
+/* patos */
+.shop{--k:3;max-width:900px}
+.perches,.prices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:16px}
+.perches button{background:none;border:0;padding:0;display:grid;justify-items:center;align-content:end;cursor:pointer;color:inherit}
+.perches .sp{z-index:1;margin-bottom:calc(var(--k)*-9px);transition:translate .18s cubic-bezier(.3,1.6,.6,1)}
+.perches button:hover .sp,.perches [aria-pressed=true] .sp{translate:0 -8px}
+.perches button:hover .sp,.perches .go .sp{animation:strip .5s steps(var(--n)) infinite}
+.stump{width:calc(48px*var(--k));height:calc(var(--h)*var(--k)*1px);background:url(a/trunk_down.png) 0 0/100% auto no-repeat;image-rendering:pixelated}
+.prices{margin:0 -0px;padding:6px 0;position:relative;z-index:2}
+.prices span{display:flex;align-items:center;justify-content:center;gap:4px;font:400 30px/1.2 "Jersey 15",sans-serif;padding-block:6px}
+.prices .on{background:#1c7c84;box-shadow:0 0 0 2px #dfe6ee}
+.prices img{width:36px;height:36px;margin:-6px -8px -6px -10px;object-fit:cover;object-position:0 0}
+
+/* noite */
+.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(12px,2.4vw,28px);gap:24px}
+.medals div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-items:center}
+.medals .sp{--k:3;grid-row:span 2}
+.medals b{font:400 70px/.8 "Jersey 15",sans-serif;align-self:end}
+.medals p{align-self:start;color:#dfe6ee;line-height:1.35}
+.powers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:20px}
+.powers div{display:grid;justify-items:center;text-align:center;gap:6px;align-content:start}
+.powers .sp{--k:3;margin-bottom:8px;animation:bob 2.8s ease-in-out infinite}
+.powers div:nth-child(even) .sp{animation-delay:-1.4s}
+.powers i{height:80px;display:grid;place-items:center}
+@keyframes bob{50%{translate:0 -8px}}
+#noite{position:relative;isolation:isolate;overflow:clip}
+.crow{--k:2;position:absolute;width:auto;top:24px;z-index:-1;left:100%;animation:fly 15s linear infinite}
+.crow+.crow{top:62px;animation-delay:.7s}
+.crow .sp{animation:strip .55s steps(3) infinite}
+@keyframes fly{to{transform:translateX(calc(-100vw - 200px))}}
+
+/* fim */
+#fim{padding-bottom:9vh;min-height:78vh;align-content:end}
+.end{max-width:860px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;padding:clamp(12px,3vw,32px)}
+.end>div{display:grid;gap:20px}
+.qr{justify-items:center;text-align:center;width:180px;font-size:15px;line-height:1.35}
+.qr img{width:164px;display:block}
+footer{position:relative;height:392px;margin-top:-2px}
+footer canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+footer nav{position:absolute;inset:auto 16px 22px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;color:var(--navy);font-weight:600}
+footer a{padding:10px 0}
+
+@media(max-width:860px){
+ #topo{grid-template-columns:minmax(0,1fr);justify-items:center}
+ .lead{justify-items:center;text-align:center}
+ .phones{max-width:100%}
+ .shop{--k:2}
+ #noite{padding-top:150px}
+ .medals{grid-template-columns:minmax(0,1fr)}
+ .powers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .ios{--w:min(58vw,250px)}.and{--w:min(47vw,205px);margin-left:calc(var(--w)*-.32)}
+ .shop{--k:1.5}.perches{padding-inline:12px}.shop .board{border-width:12px;border-image-width:12px}
+ .prices span{font-size:23px;gap:2px}.prices img{width:26px;height:26px;margin:-4px -6px -4px -8px}
+ .end{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}.end .qr{display:none}.end .go-play{justify-self:center!important}.end>div:first-child{justify-items:center}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.crow{left:70%}.crow+.crow{left:80%}}
+</style></head><body>
+<canvas id="world" aria-hidden="true"></canvas>
+<main>
+<section id="topo" data-sky="0">
+ <div class="lead">
+  <img class="logo" src="a/logo4.png" width="520" height="256" alt="Flappy Duck, com a palavra bird riscada">
+  <h1>Só mais uma partida.</h1>
+  <p class="sky">Toca para bater as asas, passa entre os troncos e junta moedas para trocar de pato.</p>
+  <a class="go-play" href="jogo/">Jogar</a>
+  <p class="sky">Em breve na App Store e no Google Play.</p>
+ </div>
+ <div class="phones">
+  <div class="phone ios"><canvas id="play" width="648" height="1404" tabindex="0" role="button" aria-label="Jogar Flappy Duck: toca ou carrega no espaço para bater as asas"></canvas></div>
+  <div class="phone and"><img src="a/loja.png" alt="A loja dos patos num telemóvel Android"></div>
+ </div>
+</section>
+
+<section id="patos" data-sky="1">
+ <div class="lead" style="justify-items:center;text-align:center;max-width:620px;gap:12px"><h2>Com que pato vais?</h2><p class="sky">As moedas que apanhas pelo caminho pagam os outros.</p></div>
+ <div class="shop"><div class="perches"></div><div class="board"><div class="prices" aria-hidden="true"></div></div></div>
+</section>
+
+<section id="noite" data-sky="2">
+ <div class="crow" aria-hidden="true"><i class="sp" style="--sw:42;--sh:42;--n:3;background-image:url(a/crow_night.png)"></i></div>
+ <div class="crow" aria-hidden="true"><i class="sp" style="--sw:42;--sh:42;--n:3;background-image:url(a/crow_night.png)"></i></div>
+ <h2 style="text-align:center">Até onde voas?</h2>
+ <div class="board"><div class="medals"></div></div>
+ <div class="powers"></div>
+</section>
+
+<section id="fim" data-sky="3">
+ <div class="board end">
+  <div><h2>Em breve na App Store e no Google Play</h2><p>Até lá, joga no browser.</p><a class="go-play" href="jogo/" style="justify-self:start">Jogar</a></div>
+  <div class="qr"><img src="a/qr.svg" alt="Código QR para flappy-duck.helderzx.com"><span>Aponta a câmara e joga no telemóvel</span></div>
+ </div>
+</section>
+</main>
+<footer><canvas id="lake" aria-hidden="true"></canvas><nav><a href="jogo/">Jogar no browser</a><a href="privacidade.html">Privacidade</a><a href="https://helderzx.com">helderzx.com</a></nav></footer>
+
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const M={fundo_ceu:[640,292],fundo_nuvens:[600,110],fundo_longe:[460,80],fundo_meia:[580,100],fundo_serra:[529,150],fundo_mata:[500,84],fundo_meio:[620,120],fundo_perto:[560,140],fundo_chao:[640,162],
+ duck01:[31,31],duck02:[32,31],duck03:[32,31],duck04:[31,31],duck05:[32,31],duck06:[31,31],swim_duck01:[43,36],swim_duck02:[44,36],swim_duck03:[44,36],swim_duck04:[43,36],swim_duck05:[44,36],swim_duck06:[43,36],swim_duckling:[19,21],
+ coin:[27,27],crow:[42,42],crow_night:[42,42],trunk_up:[48,246],trunk_down:[48,245],lake:[312,196],lily:[15,11],reeds:[15,23],medal:[24,32],numbers:[11,18],frame:[17,17],end_title:[45,19]};
+const I={};for(const n in M){I[n]=new Image;I[n].src=`a/${n}.png`}
+const ok=n=>I[n].complete&&I[n].naturalWidth;
+const put=(c,n,f,x,y)=>{if(ok(n)){const[w,h]=M[n];c.drawImage(I[n],f*w,0,w,h,Math.round(x),Math.round(y),w,h)}};
+const piece=(c,n,sx,sy,w,h,x,y,W=w,H=h)=>{if(ok(n))c.drawImage(I[n],sx,sy,w,h,Math.round(x),Math.round(y),W,H)};
+
+/* o cenário, camada a camada, com os andamentos do jogo */
+const LAYERS=[['fundo_ceu',-66,0,0],['fundo_nuvens',146,.06,.03],['fundo_longe',164,.14,0],['fundo_meia',168,.26,0],['fundo_serra',142,.45,0],['fundo_mata',228,.65,0],['fundo_meio',226,.85,0],['fundo_perto',232,1.1,0],['fundo_chao',318,1.4,0]];
+const TOPS=['#0067a6','#4a306e','#080e26','#5c74b2'];
+function scenery(c,w,top,scroll,frame,sky,next,fade){
+ const pass=(s,a,l)=>{c.globalAlpha=a;const W=M[l[0]][0];for(let x=-((scroll*l[2]+frame*l[3])%W);x<w;x+=W)put(c,l[0],s,x,top+l[1])};
+ c.fillStyle=TOPS[sky];c.fillRect(0,0,w,top+4);
+ if(fade>0){c.globalAlpha=fade;c.fillStyle=TOPS[next];c.fillRect(0,0,w,top+4);c.globalAlpha=1}
+ for(const l of LAYERS){pass(sky,1,l);if(fade>0)pass(next,fade,l);c.globalAlpha=1}
+}
+
+/* página: o fundo muda de hora à medida que se desce */
+const world=$('#world'),wc=world.getContext('2d'),secs=$$('[data-sky]');let vw,vh;
+function size(){const s=Math.max(2,Math.round(innerHeight/400));vw=world.width=Math.ceil(innerWidth/s);vh=world.height=Math.ceil(innerHeight/s);
+ const l=$('#lake');l.width=Math.ceil(innerWidth/2);l.height=196}
+function drawWorld(f){
+ const mid=innerHeight*.6;let sky=0,next=0,fade=0;
+ secs.forEach((s,i)=>{const t=s.getBoundingClientRect().top;if(!i)return;
+  const k=Math.min(1,Math.max(0,(mid+innerHeight*.25-t)/(innerHeight*.5)));
+  if(k>=1)sky=i;else if(k>0){next=i;fade=k}});
+ scenery(wc,vw,vh-392,60+scrollY*.12+f*.12,f,sky,next,fade);
+}
+
+/* o jogo, com as medidas e as regras do original */
+const W=216,TOP=84,DX=32,cv=$('#play'),g=cv.getContext('2d');let skin=0,G,mine=false,idle=0,best=0;
+const speed=p=>2+2.4*(1-Math.exp(-p/45));
+function gap(from,pace){const t=Math.min((W-30)/pace,90-24/pace)-15,lo=Math.max(-176,from-1.7*t-12),hi=Math.min(0,from+.08*t*t+12);return lo+Math.random()*(hi-lo)}
+function fresh(){G={y:200,v:0,a:0,wing:0,since:10,dead:0,pts:0,cnt:60,vel:2,trunks:[],coins:[],crows:[],n:0,nextY:gap(-88,2),scroll:Math.random()*600,sky:0,fade:0,f:0}}
+function flap(){if(G.dead||G.since<10)return;G.since=0;G.v=-3.5;G.wing=0}
+function die(){G.dead=1;G.v=-3;if(mine)best=Math.max(best,G.pts)}
+function step(){
+ G.f++;G.since++;if(G.wing>=0&&(G.wing+=1/3)>9)G.wing=-1;
+ if(!mine&&!G.dead){const t=G.trunks.find(t=>t.x+24>DX-9),aim=t?t.y+246+t.gap-24:200;if(G.y>aim&&G.v>=0)flap()}
+ G.v+=.2;G.a=Math.max(G.dead?-80:-10,Math.min(15,G.a+(G.dead?-4:G.v<=0?2:-2)));
+ G.y=Math.max(15-TOP,Math.min(G.dead?900:384,G.y+G.v));
+ if(G.dead){G.dead++;G.vel*=.9;if(!mine&&G.dead>90)fresh();else if(mine&&++idle>900){mine=false;fresh()}}
+ else{
+  G.vel=speed(G.pts);
+  if(++G.cnt>=90){G.cnt=0;const x=W+48,y=G.nextY,t={x,y,gap:64+Math.max(0,14-2*G.n++)};G.trunks.push(t);G.nextY=gap(y,G.vel);
+   const e=Math.random(),hx=x+45*G.vel,hy=(y+G.nextY)/2+278;
+   if(e>.75)G.coins.push({x,y:y+278,f:0});
+   const b=Math.random();
+   if(b<.2&&G.pts>=10&&mine)G.crows.push({x:hx,by:hy+(hy>250?-52:52),y:hy,t:0});
+   else if(b<.5)for(const k of[.3,.5,.7])G.coins.push({x:x+90*G.vel*k,y:y+(G.nextY-y)*k*k*(3-2*k)+278,f:0})}
+  if(G.y>=380)die()}
+ G.scroll+=G.vel/2;
+ const l=DX-9,r=DX+10,t=G.y-8,b=G.y+10;
+ for(const o of G.trunks){o.x-=G.vel;if(G.dead)continue;const u=o.y+246;
+  if(r>o.x-13&&l<o.x+12&&(t<u-1||b>u+o.gap))die();else if(!o.ok&&r>=o.x+24){o.ok=1;G.pts++}}
+ for(const c of G.coins){c.x-=G.vel;if(c.f)c.f+=.4;else if(!G.dead&&r>c.x-13&&l<c.x+13&&b>c.y-13&&t<c.y+13)c.f=.4}
+ for(const c of G.crows){c.x-=G.vel+.35;c.t+=.16;c.y=c.by+Math.sin(c.t/3)*7;if(!G.dead&&r>c.x-13&&l<c.x+11&&b>c.y-5&&t<c.y+7)die()}
+ G.trunks=G.trunks.filter(o=>o.x>-48);G.coins=G.coins.filter(c=>c.x>-20&&c.f<=8);G.crows=G.crows.filter(c=>c.x>-30);
+ const sky=Math.floor(G.pts/15)%4;if(sky!==G.sky&&++G.fade>=120){G.sky=sky;G.fade=0}
+}
+function frame9(x,y,w,h){const a=[0,7,10],s=[7,3,7],X=[x,x+7,x+w-7],Y=[y,y+7,y+h-7],Z=[7,w-14,7],H=[7,h-14,7];for(let i=0;i<3;i++)for(let j=0;j<3;j++)piece(g,'frame',a[i],a[j],s[i],s[j],X[i],Y[j],Z[i],H[j])}
+function number(n,cx,y){const d=String(n);[...d].forEach((q,i)=>put(g,'numbers',+q,cx-d.length*6+i*12,y))}
+function words(t,y,px=17){g.fillStyle='#fff';g.font=`${px}px "Jersey 15",sans-serif`;g.textAlign='center';g.fillText(t,W/2,y)}
+function drawGame(){
+ g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;
+ scenery(g,W,TOP,G.scroll,G.f,G.sky,(G.sky+1)%4,G.fade/120);
+ for(const o of G.trunks){const u=TOP+o.y,x=o.x-24;for(let e=u;e>0;e-=130)piece(g,'trunk_up',0,70,48,130,x,e-130);put(g,'trunk_up',0,x,u);
+  const d=u+246+o.gap;for(let e=d+244;e<468;e+=85)piece(g,'trunk_down',0,157,48,85,x,e);put(g,'trunk_down',0,x,d)}
+ for(const c of G.coins)put(g,'coin',Math.floor(c.f),c.x-13,TOP+c.y-13);
+ for(const c of G.crows)put(g,G.sky===2?'crow_night':'crow',Math.floor(c.t)%3,c.x-21,TOP+c.y-21);
+ g.save();g.translate(DX,Math.round(TOP+G.y));g.rotate(-G.a*Math.PI/180);put(g,'duck0'+(skin+1),Math.max(0,Math.floor(G.wing)),-15,-15);g.restore();
+ const w=String(G.pts).length*12+16;
+ if(!(mine&&G.dead>40)){frame9(W/2-w/2-1,44,w,30);number(G.pts,W/2,50)}
+ if(!mine){frame9(28,392,160,34);words('Toca para jogar',414,20)}
+ else if(G.dead>40){g.fillStyle='#0a263899';g.fillRect(0,0,W,468);frame9(28,150,160,136);put(g,'end_title',0,W/2-22,164);number(G.pts,W/2,196);words(`Recorde ${best}`,234);words('Toca outra vez',264)}
+}
+function tap(){idle=0;if(!mine){mine=true;fresh();flap()}else if(G.dead){if(G.dead>40){fresh();flap()}}else flap()}
+cv.addEventListener('pointerdown',tap);
+cv.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)tap()}});
+fresh();if(still)G.f=1;
+
+/* o lago do fim, com os seis patos */
+const lc=$('#lake').getContext('2d'),fleet=[0,1,2,3,4,5].map(n=>({n,x:.08+n*.16,d:n%2?-1:1,y:30+[0,34,12,48,22,40][n]}));
+function drawLake(f){
+ const w=lc.canvas.width;lc.clearRect(0,0,w,196);if(!ok('lake'))return;
+ for(let row=0;row<196;){const t=row?Math.min(196-row,2+Math.floor(row/45)):5,s=row?Math.round(Math.sin(f/26+row*.3)*(1.2+row/45)):0;
+  for(let x=-6,i=0;x<w+6;x+=312,i++){lc.save();if(i%2){lc.translate(x+312+s,row);lc.scale(-1,1)}else lc.translate(x+s,row);lc.drawImage(I.lake,936,row,312,t,0,0,312,t);lc.restore()}
+  row+=t}
+ for(let x=14;x<w;x+=190)put(lc,'reeds',0,x,x%3?-9:-6);
+ put(lc,'lily',1,w*.72,58);put(lc,'lily',0,w*.24,88);
+ const swim=(n,x,y,d,b)=>{const h=M[n][1];put(lc,n,(Math.floor(f/26+b)%2)+(d<0?2:0),x-M[n][0]/2,y-h+12+(Math.sin(f/22+b*2)>.4?1:0))};
+ [...fleet].sort((a,b)=>a.y-b.y).forEach(s=>{const span=w+60,x=(((s.x*w+s.d*f*.13)%span)+span)%span-30;swim('swim_duck0'+(s.n+1),x,s.y,s.d,s.n)});
+ for(let i=0;i<3;i++)swim('swim_duckling',((w*.4+f*.14)%(w+90))-i*16-10,104,1,i);
+}
+
+/* conteúdo */
+const D=[['branco',0],['bravo',5],['amarelo',80],['robô',125],['vermelho',400],['esqueleto',800]],per=$('.perches');
+per.innerHTML=D.map(([n,p],i)=>`<button type="button" aria-label="Pato ${n}, ${p?p+' moedas':'grátis'}"><i class="sp" style="--sw:${M['duck0'+(i+1)][0]};--sh:31;--n:10;background-image:url(a/duck0${i+1}.png)"></i><i class="stump" style="--h:${22+i*13}"></i></button>`).join('');
+$('.prices').innerHTML=D.map(([,p])=>`<span>${p?`<img src="a/coin.png" alt="">${p}`:'Teu'}</span>`).join('');
+function choose(i,go){skin=i;[...per.children].forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.classList.toggle('go',go&&j===i)});[...$('.prices').children].forEach((b,j)=>b.classList.toggle('on',j===i));if(go)setTimeout(()=>per.children[i].classList.remove('go'),1000)}
+per.addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose([...per.children].indexOf(b),true)});choose(0,false);
+$('.medals').innerHTML=[[10,'pontos. A partir daqui há corvos.'],[25,'pontos. Há troncos que se mexem.'],[50,'pontos, e a medalha de ouro.']].map(([n,t],i)=>`<div><i class="sp" style="--sw:24;--sh:32;--n:3;background-image:url(a/medal.png);background-position-x:${-72*i}px"></i><b>${n}</b><p>${t}</p></div>`).join('');
+$('.powers').innerHTML=[['bubble_small',24,24,'Bolha','Perdoa-te um choque.'],['magnet',24,25,'Íman','As moedas vêm ter contigo.'],['hourglass',18,22,'Ampulheta','Tudo abranda menos tu.'],['feather',27,22,'Pena','Cada moeda vale duas.']].map(([f,w,h,n,t])=>`<div><i><i class="sp" style="--sw:${w};--sh:${h};--n:1;background-image:url(a/${f}.png)"></i></i><h3>${n}</h3><p class="sky">${t}</p></div>`).join('');
+
+/* relógio */
+const seen=new Map,watch=new IntersectionObserver(es=>es.forEach(e=>seen.set(e.target,e.isIntersecting)));watch.observe(cv);watch.observe($('#lake'));
+size();addEventListener('resize',size);
+let last=0,acc=0,f=0;
+function tick(t){
+ const dt=Math.min(100,t-last);last=t;acc+=dt;let n=0;while(acc>=1000/60){acc-=1000/60;n++}
+ if(n){if(!still)f+=n;drawWorld(f);
+  if(seen.get(cv)){if(!still||mine)while(n--)step();drawGame()}
+  if(seen.get($('#lake')))drawLake(f)}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+}</script></body></html>

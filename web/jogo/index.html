@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+    <!-- Custom PreHead code is injected here -->
+    
+
+    <head>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+        <meta name="theme-color" content="#0a2638" />
+        <meta name="description" content="Bate as asas, passa entre os troncos e apanha moedas para comprar patos novos." />
+        <link rel="icon" href="icon-192.png" />
+        <link rel="apple-touch-icon" href="icon-192.png" />
+        <link rel="manifest" href="manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta charset="utf-8"/>
+
+        <!-- Builtin injector for disabling cache -->
+        <meta http-equiv="pragma" content="no-cache"/>
+
+        <!-- Set the title bar of the page -->
+        <title>Flappy Duck</title>
+
+        <!-- Custom PreStyle code is injected here -->
+        
+
+        <!-- Set the background colour of the document -->
+        <style>
+            body {
+                background: #0;
+                color: #cccccc;
+                margin: 0px;
+                padding: 0px;
+                border: 0px;
+            }
+
+            canvas {
+                image-rendering: optimizeSpeed;
+                -webkit-interpolation-mode: nearest-neighbor;
+                -ms-touch-action: none;
+                touch-action: none;
+                margin: 0px;
+                padding: 0px;
+                border: 0px;
+            }
+            :-webkit-full-screen #canvas {
+                width: 100%;
+                height: 100%;
+            }
+            :-webkit-full-screen {
+                width: 100%;
+                height: 100%;
+            }
+            
+            html, body { height: 100%; overflow: hidden; background: #131313; overscroll-behavior: none; }
+            canvas { position: fixed; left: 0; top: 0; width: 100% !important; height: 100% !important;
+                user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+                -webkit-tap-highlight-color: transparent; }
+            /* Enquanto o jogo carrega: o logótipo e uma barra, por cima da barra do GameMaker */
+            #espera { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+                justify-content: center; gap: 28px; background: #0a2638; }
+            #espera img { width: min(66vw, 420px, 60vh); image-rendering: pixelated; }
+            /* O pato a bater as asas, com os quadros do próprio jogo */
+            #espera div { width: 93px; height: 93px; background: url(espera.png) 0 0 / auto 100%; image-rendering: pixelated;
+                animation: espera 0.7s steps(10) infinite; }
+            @keyframes espera { to { background-position: -930px 0; } }
+            /* Custom Runner Styles */
+            div.gm4html5_div_class {
+                margin: 0px;
+                padding: 0px;
+                border: 0px;
+            }
+            div.gm4html5_login {
+                padding: 20px;
+                position: absolute;
+                border: solid 2px #000000;
+                background-color: #404040;
+                color:#00ff00;
+                border-radius: 15px;
+                box-shadow: #101010 20px 20px 40px;
+            }
+            div.gm4html5_cancel_button {
+                float: right;
+            }
+            div.gm4html5_login_button {
+                float: left;
+            }
+            div.gm4html5_login_header {
+                text-align: center;
+            }
+            /* END - Custom Runner Styles */
+            
+        </style>
+
+        <!-- Custom PostStyle code is injected here -->
+        
+
+        <!-- Builtin injector for injecting flurry analytics code -->
+        
+    </head>
+
+    <!-- Custom PostHead code is injected here -->
+    
+
+    <!-- Custom PreBody code is injected here -->
+    
+
+    <body>
+        <div id="espera"><img src="logo.png" alt="Flappy Duck" /><div></div></div>
+        <!-- Custom BodyStart code is injected here -->
+        
+
+        <div class="gm4html5_div_class" id="gm4html5_div_id">
+            
+            <!-- Builtin injector for splash screen -->
+            
+
+            <!-- Custom PreCanvas code is injected here -->
+            
+
+            <!-- Create the canvas element the game draws to -->
+            <canvas id="canvas" width="216" height="384" >
+                
+                <p>Your browser doesn't support HTML5 canvas.</p>
+            </canvas>
+            
+            <!-- Custom PostCanvas code is injected here -->
+            
+        </div>
+
+        <!-- Run the game code -->
+        <script type="text/javascript" src="html5game/FlappyDuck.js?cachebust=fc896c5fa0"></script>
+
+        <!-- Builtin injector for injecting runner path -->
+        
+
+        <script>window.onload = GameMaker_Init;</script>
+
+        <!-- Builtin injector for injecting google analytics code -->
+        
+
+        <!-- Custom BodyEnd code is injected here -->
+        
+    </body>
+
+    <!-- Custom PostBody code is injected here -->
+    
+</html>
