@@ -99,6 +99,9 @@ function fd_init() {
 	fd_load();
 	fd_new_menu();
 	global.snd_ready = false;
+	global.music = -1;
+	global.music_on = false;
+	global.music_off_at = 0;
 	fd_resize();
 }
 

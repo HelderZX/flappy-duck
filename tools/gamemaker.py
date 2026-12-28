@@ -315,7 +315,25 @@ def extensions():
     return made
 
 
-def project(made_sprites, made_objects, made_scripts, made_extensions, rooms):
+def sounds():
+    """A música do menu, feita por tools/musica.py: um som do GameMaker em OGG, aberto em memória ao carregar,
+    para dar a volta sem falha. Os efeitos não são ficheiros: o jogo faz-os ao arrancar (scripts/scr_som)."""
+    made = []
+    for folder in sorted((ROOT / 'sounds').glob('snd_musica_*')):
+        full = folder.name
+        assert (folder / f'{full}.ogg').exists(), f'falta a música em {full}: corre tools/musica.py'
+        (folder / f'{full}.yy').write_text(dump({
+            '$GMSound': 'v1', '%Name': full,
+            'audioGroupId': {'name': 'audiogroup_default', 'path': 'audiogroups/audiogroup_default'},
+            'bitDepth': 1, 'bitRate': 160, 'compression': 2, 'conversionMode': 0, 'duration': 0,
+            'exportDir': '', 'name': full, 'parent': parent('Sounds'), 'preload': False, 'resourceType': 'GMSound',
+            'resourceVersion': '2.0', 'sampleRate': 44100, 'soundFile': f'{full}.ogg', 'type': 1, 'volume': 1.0,
+        }), encoding='utf-8')
+        made.append(full)
+    return made
+
+
+def project(made_sprites, made_objects, made_scripts, made_extensions, rooms, made_sounds):
     path = ROOT / 'FlappyDuck.yyp'
     yyp = load(path)
     group = lambda name, at: {'$GMFolder': '', '%Name': name, 'folderPath': f'folders/{at}.yy', 'name': name,
@@ -325,7 +343,7 @@ def project(made_sprites, made_objects, made_scripts, made_extensions, rooms):
     yyp['Folders'] = [group(n, n) for n in top] + [group(g, f'Sprites/{g}') for g in sorted(set(made_sprites.values()))]
     yyp['resources'] = [{'id': ref(kind, name)} for kind, names in
                         (('extensions', made_extensions), ('objects', made_objects), ('rooms', rooms), ('scripts', made_scripts),
-                         ('sprites', sorted(made_sprites)))
+                         ('sounds', made_sounds), ('sprites', sorted(made_sprites)))
                         for name in names]
     yyp['RoomOrderNodes'] = [{'roomId': ref('rooms', name)} for name in rooms]
     yyp['MetaData']['IDEVersion'] = IDE
@@ -337,8 +355,9 @@ def project(made_sprites, made_objects, made_scripts, made_extensions, rooms):
 
 if __name__ == '__main__':
     made = sprites()
+    files = sounds()
     objs, scrs, exts = objects(), scripts(), extensions()
     rooms = [room('rm_game', 216, 384, ['obj_game'])]
     options()
-    project(made, objs, scrs, exts, rooms)
-    print(f'{len(made)} sprites, {len(objs)} objetos, {len(scrs)} scripts, {len(rooms)} sala')
+    project(made, objs, scrs, exts, rooms, files)
+    print(f'{len(made)} sprites, {len(files)} sons, {len(objs)} objetos, {len(scrs)} scripts, {len(rooms)} sala')

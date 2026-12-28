@@ -87,3 +87,27 @@ function fd_sound_add(name, notes) {
 function fd_sound(name) {
 	if (SV.sound && global.lcg == 0 && global.snd_ready) audio_play_sound(global.snd[$ name], 1, false);
 }
+
+// A música do menu e da loja, feita de instrumentos gravados por tools/musica.py. Na partida cala-se.
+// Toca baixo, por trás dos efeitos: o volume foi acertado em relação a eles.
+#macro MUSIC_GAIN 0.08
+#macro MUSIC_FADE 350
+
+function fd_music() {
+	if (global.lcg != 0 || !global.snd_ready) return;
+	var want = SV.sound && !os_is_paused() && (global.screen == "home" || global.screen == "shop");
+	if (want && !global.music_on) {
+		if (global.music == -1 || !audio_is_playing(global.music)) global.music = audio_play_sound(snd_musica_menu, 2, true, 0);
+		audio_sound_gain(global.music, MUSIC_GAIN, MUSIC_FADE);
+		global.music_on = true;
+	} else if (!want && global.music_on) {
+		audio_sound_gain(global.music, 0, MUSIC_FADE);
+		global.music_off_at = current_time + MUSIC_FADE + 50;
+		global.music_on = false;
+	}
+	// Depois de se apagar, pára de vez: da próxima vez começa do princípio
+	if (!global.music_on && global.music != -1 && current_time > global.music_off_at) {
+		audio_stop_sound(global.music);
+		global.music = -1;
+	}
+}

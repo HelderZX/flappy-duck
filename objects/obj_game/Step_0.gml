@@ -5,3 +5,4 @@ if (!global.snd_ready && audio_system_is_initialised()) { fd_sounds_init(); glob
 if (global.test != "") fd_test_step();
 else fd_input();
 fd_step();
+fd_music();

@@ -254,6 +254,12 @@
     },
     {
       "id": {
+        "name": "snd_musica_menu",
+        "path": "sounds/snd_musica_menu/snd_musica_menu.yy",
+      },
+    },
+    {
+      "id": {
         "name": "spr_bubble",
         "path": "sprites/spr_bubble/spr_bubble.yy",
       },

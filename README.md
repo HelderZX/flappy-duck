@@ -34,6 +34,8 @@ Everything comes out of the one GameMaker project. `referencia/` holds the earli
 
 The project files are generated: `python tools/gamemaker.py` cuts `referencia/sprites.png` into sprites and writes the `.yy` files. Drawings retouched by hand go in `origem/retoques/` and are laid over the sheet. The home screen art (lake, swimming ducks, signs) is drawn by `tools/menu.py`. The scenery is drawn by `tools/fundo.py`, one sprite per layer with a frame for each time of day. Game code lives in `scripts/`, and `extensions/ext_browser/` has the little that only the browser needs (touches in order, screen density, leaving the tab).
 
+Sound: the effects are simple notes the game makes itself when it starts (`scripts/scr_som`). The menu and shop music is the one sound that comes from a file: `python tools/musica.py` writes it from recordings of real instruments (marimba, harp, plucked strings, hand percussion), and `tools/gamemaker.py` registers it. The recordings are not in the repository: `python tools/instrumentos.py` downloads them to `../flappy-duck-instrumentos`. They are CC0 1.0, from the VS Chamber Orchestra: Community Edition (https://github.com/sgossner/VSCO-2-CE). The music plays quietly behind the effects (`MUSIC_GAIN`) and fades out when a game starts.
+
 Tests: with `FD_TEST` set to `fotos`, `fotos,alto` or `maratona` the game plays by itself and saves a picture of each screen. `node tools/browser.js` does the same with the browser export and `python tools/compara.py` compares the two sets.
 
 ## 💻 Tech Stack
